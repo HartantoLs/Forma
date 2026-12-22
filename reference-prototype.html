@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forma — Personal HTML Micro-Tools Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            sapphire: '#2563EB',
+            indigoCore: '#4F46E5',
+            royalViolet: '#7C3AED',
+            electricPurple: '#9333EA',
+            arcticCyan: '#0EA5E9',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      /* Frost Blue-Violet Glass (Light Mode) */
+      --bg-canvas: #F2F5FE;
+      --bg-glass: rgba(255, 255, 255, 0.72);
+      --bg-glass-strong: rgba(255, 255, 255, 0.88);
+      --bg-subtle: rgba(232, 238, 255, 0.72);
+      --border-hairline: rgba(255, 255, 255, 0.90);
+      --border-outline: rgba(99, 102, 241, 0.16);
+      --ink-primary: #0F142B;
+      --ink-secondary: #525C82;
+      --ink-muted: #7580A8;
+      --accent: #4F46E5;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --accent-grad: linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%);
+      --shadow-glass: 0 12px 36px -10px rgba(49, 46, 129, 0.09), 0 2px 6px rgba(37, 99, 235, 0.04), inset 0 1px 0 #FFFFFF;
+      --shadow-hover: 0 22px 48px -12px rgba(79, 70, 229, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.28), inset 0 1px 0 #FFFFFF;
+      --shadow-float: 0 18px 46px -12px rgba(49, 46, 129, 0.14), inset 0 1px 0 #FFFFFF;
+    }
+
+    html.dark {
+      /* Midnight Blue-Violet Glass (Default Dark Mode) */
+      --bg-canvas: #060814;
+      --bg-glass: rgba(15, 22, 46, 0.62);
+      --bg-glass-strong: rgba(11, 17, 38, 0.86);
+      --bg-subtle: rgba(24, 34, 68, 0.66);
+      --border-hairline: rgba(165, 180, 252, 0.16);
+      --border-outline: rgba(129, 140, 248, 0.22);
+      --ink-primary: #F4F7FF;
+      --ink-secondary: #9AA6CC;
+      --ink-muted: #6976A1;
+      --accent: #6366F1;
+      --accent-soft: rgba(99, 102, 241, 0.20);
+      --accent-grad: linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%);
+      --shadow-glass: 0 16px 40px -12px rgba(2, 4, 16, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow-hover: 0 24px 52px -12px rgba(4, 7, 26, 0.82), 0 0 0 1px rgba(129, 140, 248, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      --shadow-float: 0 24px 60px -12px rgba(2, 4, 16, 0.80), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Cosmic Blue-Violet Aurora Orbs */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(96px);
+      animation: orbDrift 22s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 560px; height: 560px; top: -180px; left: -120px; background: #2563EB; opacity: 0.28; }
+    .orb-2 { width: 520px; height: 520px; top: 4%; right: -140px; background: #7C3AED; opacity: 0.26; animation-delay: -7s; }
+    .orb-3 { width: 480px; height: 480px; bottom: -180px; left: 26%; background: #4F46E5; opacity: 0.24; animation-delay: -13s; }
+    .orb-4 { width: 340px; height: 340px; bottom: 12%; right: 16%; background: #0EA5E9; opacity: 0.16; animation-delay: -4s; }
+
+    html.light .orb-1 { background: #93C5FD; opacity: 0.55; }
+    html.light .orb-2 { background: #C4B5FD; opacity: 0.52; }
+    html.light .orb-3 { background: #A5B4FC; opacity: 0.45; }
+    html.light .orb-4 { background: #BAE6FD; opacity: 0.48; }
+
+    @keyframes orbDrift {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(42px, 30px, 0) scale(1.09); }
+    }
+
+    /* Subtle Tactile Sheen Overlay */
+    .sheen-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(165, 180, 252, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse at top, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at top, black 20%, transparent 80%);
+    }
+    html.light .sheen-layer {
+      background-image: radial-gradient(rgba(79, 70, 229, 0.10) 1px, transparent 1px);
+    }
+
+    /* Liquid Glass Surfaces */
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-glass);
+    }
+    .glass-strong {
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+    }
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-outline);
+    }
+
+    /* Primary Gradient CTA */
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px -6px rgba(79, 70, 229, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: filter 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 12px 30px -6px rgba(124, 58, 237, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .glass-input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .glass-input::placeholder { color: var(--ink-muted); }
+    .glass-input:focus {
+      outline: none;
+      background: var(--bg-glass-strong);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Glossy Squircle Icon Badge */
+    .squircle-icon {
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 6px 16px -4px rgba(15, 23, 42, 0.35);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(129, 140, 248, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(129, 140, 248, 0.48); }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Blue-Violet Aurora Background -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <div class="aurora-orb orb-4"></div>
+  </div>
+  <div class="sheen-layer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[90] glass-strong px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 opacity-0 translate-y-2 pointer-events-none transition-all duration-200"></div>
+
+  <!-- Global Drag & Drop Overlay (Dashboard) -->
+  <div id="globalDropOverlay" class="hidden fixed inset-0 z-[80] bg-[#060814]/70 backdrop-blur-xl flex items-center justify-center p-6 pointer-events-none">
+    <div class="glass-strong rounded-3xl p-10 max-w-md w-full text-center border-2 border-dashed border-indigo-400/70">
+      <div class="w-16 h-16 mx-auto rounded-2xl btn-primary flex items-center justify-center mb-4">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h3 class="text-lg font-bold">Drop your .html file</h3>
+      <p class="text-xs text-[var(--ink-secondary)] mt-1">Forma will load the code into the Tool Editor and auto-fill the title.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 1: LANDING PAGE
+       ========================================================================= -->
+  <div id="viewLanding" class="min-h-screen flex flex-col">
+    <!-- Floating Glass Navbar -->
+    <div class="sticky top-0 z-30 px-4 sm:px-6 pt-4">
+      <header class="max-w-6xl mx-auto glass-strong rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+        <a href="#hero" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <span class="font-extrabold text-sm tracking-tight">Forma</span>
+          <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-400/20">Vault</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[var(--ink-secondary)]">
+          <a href="#capabilities" class="hover:text-[var(--ink-primary)] transition-colors">Capabilities</a>
+          <a href="#architecture" class="hover:text-[var(--ink-primary)] transition-colors">Architecture</a>
+          <a href="#security" class="hover:text-[var(--ink-primary)] transition-colors">Security</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button class="btn-theme p-2 rounded-xl hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] transition-colors" title="Toggle Midnight / Frost Glass">
+            <svg class="w-4 h-4 hidden dark:block text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="w-4 h-4 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="btnLandSignIn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors">Sign In</button>
+          <button id="btnLandDemo" class="px-4 py-1.5 rounded-xl text-xs font-semibold btn-primary">Open Demo Vault</button>
+        </div>
+      </header>
+    </div>
+
+    <!-- Hero Section -->
+    <main id="hero" class="flex-1">
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel text-[11px] font-semibold text-indigo-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+              <span>Zero-Deploy HTML Workspace</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl xl:text-[54px] font-extrabold tracking-tight leading-[1.08]">
+              One luminous vault for all your
+              <span class="bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">HTML micro-tools.</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-xl">
+              Store, organize, customize, and execute standalone single-file HTML utilities—from QA masking testers to seat planners—inside a private, spatial glass workspace with zero separate deployments.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="btnHeroLocal" class="px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold btn-primary inline-flex items-center gap-2">
+                <span>Enter Local Vault</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <button id="btnHeroCloud" class="px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold glass-panel hover:border-indigo-400/50 transition-colors">
+                Sign In with Supabase
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5 pt-2 text-[11px] font-medium text-[var(--ink-muted)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Split-Store IndexedDB</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>Sandboxed Runner</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Supabase Ready</span>
+            </div>
+          </div>
+
+          <!-- Right Interactive Glass Showcase -->
+          <div class="lg:col-span-6">
+            <div class="glass-strong rounded-3xl p-4 sm:p-5 space-y-4">
+              <!-- Window Header -->
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-400/50"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-violet-400/50"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400/50"></span>
+                </div>
+                <span class="text-[11px] font-mono text-[var(--ink-muted)]">forma.vault // interactive preview</span>
+              </div>
+
+              <!-- 3 Interactive Mini Tool Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="showcaseCards">
+                <button data-sc="0" class="sc-btn text-left glass-panel rounded-2xl p-3 border-indigo-400/60 transition-all">
+                  <div class="w-8 h-8 rounded-xl squircle-icon bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center mb-2.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </div>
+                  <div class="text-xs font-bold truncate">Masking Gate</div>
+                  <div class="text-[10px] text-[var(--ink-muted)] mt-0.5">Data &amp; QA</div>
+                </button>
+                <button data-sc="1" class="sc-btn text-left glass-panel rounded-2xl p-3 transition-all">
+                  <div class="w-8 h-8 rounded-xl squircle-icon bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center mb-2.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                  </div>
+                  <div class="text-xs font-bold truncate">Seat Picker</div>
+                  <div class="text-[10px] text-[var(--ink-muted)] mt-0.5">Event</div>
+                </button>
+                <button data-sc="2" class="sc-btn text-left glass-panel rounded-2xl p-3 transition-all">
+                  <div class="w-8 h-8 rounded-xl squircle-icon bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center mb-2.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                  </div>
+                  <div class="text-xs font-bold truncate">Top 10 Ranker</div>
+                  <div class="text-[10px] text-[var(--ink-muted)] mt-0.5">Analytics</div>
+                </button>
+              </div>
+
+              <!-- Live Mini Preview Strip -->
+              <div id="showcaseStrip" class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span id="scTitle" class="text-xs font-bold">Masking Gate Tester</span>
+                    <span id="scMeta" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">2-Gate Engine • Lazy Loaded</span>
+                  </div>
+                  <p id="scDesc" class="text-[11px] text-[var(--ink-secondary)] leading-relaxed">Test Gate 1 (XXX+) &amp; Gate 2 (multi-word XX) rules live with CSV upload and single-name audit.</p>
+                </div>
+                <button id="btnShowcaseTry" class="px-3.5 py-2 rounded-xl text-[11px] font-semibold btn-primary shrink-0">Try Live</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Clean Bento Feature Cards -->
+      <section id="capabilities" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div id="architecture" class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl squircle-icon bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+            <h3 class="text-sm font-bold">Split-Store Lazy Loading</h3>
+            <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Metadata and raw HTML code live in separate IndexedDB stores. Your dashboard stays instant even with 100+ tools containing thousands of lines each.</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl squircle-icon bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3 class="text-sm font-bold">Sandboxed Runner &amp; Blob Tab</h3>
+            <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Run any HTML app in an isolated full-viewport frame with collapsible controls, or pop it out into a dedicated browser tab via Blob URL in one click.</p>
+          </div>
+
+          <div id="security" class="glass-card rounded-3xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl squircle-icon bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 class="text-sm font-bold">Full Customization &amp; Cloud Sync</h3>
+            <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Drag-and-drop `.html` uploads, custom categories, JSON portability, and built-in Supabase Auth + RLS `schema.sql` when you are ready to go cloud.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 2: LOGIN PAGE
+       ========================================================================= -->
+  <div id="viewLogin" class="hidden min-h-screen flex flex-col">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+      <button id="btnLoginBack" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-panel text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Back to Landing</span>
+      </button>
+      <button class="btn-theme p-2.5 rounded-xl glass-panel text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors" title="Toggle Theme">
+        <svg class="w-4 h-4 hidden dark:block text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="w-4 h-4 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-2xl btn-primary flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold tracking-tight">Unlock Forma Vault</h2>
+          <p class="text-xs text-[var(--ink-secondary)]">Choose local IndexedDB mode or sign in with Supabase Cloud.</p>
+        </div>
+
+        <!-- Mode Switcher Pill -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+          <button id="authTabLocal" class="py-2 rounded-xl text-xs font-bold btn-primary transition-all">Local Vault</button>
+          <button id="authTabCloud" class="py-2 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all">Supabase Cloud</button>
+        </div>
+
+        <!-- Local Vault Form -->
+        <div id="authPanelLocal" class="space-y-4">
+          <button id="btnInstantDemo" class="w-full py-2.5 rounded-xl text-xs font-bold btn-primary flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Instant Demo Access</span>
+          </button>
+
+          <div class="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
+            <div class="h-px flex-1 bg-[var(--border-hairline)]"></div>
+            <span>or sign in locally</span>
+            <div class="h-px flex-1 bg-[var(--border-hairline)]"></div>
+          </div>
+
+          <form id="localLoginForm" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Email</label>
+              <input id="locEmail" type="email" value="owner@forma.local" required class="w-full px-3.5 py-2.5 rounded-xl text-xs glass-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Password</label>
+              <input id="locPass" type="password" value="demo1234" required class="w-full px-3.5 py-2.5 rounded-xl text-xs glass-input" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold glass-panel hover:border-indigo-400/50 transition-colors">
+              Sign In to Local Vault
+            </button>
+          </form>
+        </div>
+
+        <!-- Supabase Cloud Form -->
+        <form id="cloudLoginForm" class="hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Supabase Project URL</label>
+            <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" required class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Supabase Anon Key</label>
+            <input id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." required class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Email</label>
+              <input id="sbEmail" type="email" placeholder="you@domain.com" required class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Password</label>
+              <input id="sbPass" type="password" placeholder="••••••••" required class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+            </div>
+          </div>
+          <div id="cloudAuthMsg" class="hidden text-[11px] px-3 py-2 rounded-xl"></div>
+          <button type="submit" id="btnCloudSubmit" class="w-full py-2.5 rounded-xl text-xs font-bold btn-primary">
+            Sign In with Supabase Auth
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 3: DASHBOARD WORKSPACE
+       ========================================================================= -->
+  <div id="viewDashboard" class="hidden min-h-screen flex flex-col pb-16">
+    <!-- Floating Glass Top Bar -->
+    <div class="sticky top-0 z-30 px-4 sm:px-6 pt-3.5 pb-2">
+      <header class="max-w-7xl mx-auto glass-strong rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+        <!-- Left: Logo + Editable Workspace Name -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="btnDashLogo" class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shrink-0" title="Back to Landing">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </button>
+          <div class="min-w-0">
+            <input id="workspaceNameInput" type="text" value="Forma Vault" aria-label="Workspace Name" class="bg-transparent font-extrabold text-sm tracking-tight focus:outline-none focus:bg-[var(--bg-subtle)] rounded-lg px-1.5 py-0.5 -ml-1.5 w-36 sm:w-44 truncate" />
+          </div>
+        </div>
+
+        <!-- Center: Search Pill (⌘K) -->
+        <button id="btnOpenCmd" class="hidden md:flex items-center justify-between gap-3 flex-1 max-w-md px-3.5 py-2 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:border-indigo-400/50 text-xs text-[var(--ink-muted)] transition-colors">
+          <span class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search tools, tags, or actions...</span>
+          </span>
+          <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--bg-glass)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">⌘K</kbd>
+        </button>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btnQuickUpload" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold glass-panel hover:border-indigo-400/50 transition-colors">
+            <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload .html</span>
+          </button>
+          <input id="quickUploadInput" type="file" accept=".html,.htm" class="hidden" />
+
+          <button id="btnNewTool" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-primary inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Tool</span>
+          </button>
+
+          <button class="btn-theme p-2 rounded-xl hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] transition-colors" title="Toggle Theme">
+            <svg class="w-4 h-4 hidden dark:block text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="w-4 h-4 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button id="btnOpenSettings" class="p-2 rounded-xl hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] transition-colors" title="Settings, Backup & Supabase">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <button id="btnSignOut" class="p-2 rounded-xl hover:bg-rose-500/15 text-[var(--ink-secondary)] hover:text-rose-400 transition-colors" title="Sign Out">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-7">
+      <!-- Compact Bento Overview Strip -->
+      <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h1 id="dashGreeting" class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome back, Owner</h1>
+          <p class="text-xs text-[var(--ink-secondary)] mt-0.5">Drag &amp; drop any <span class="font-mono">.html</span> file anywhere on this page to add it instantly.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="glass-panel rounded-2xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Total Tools</div>
+            <div id="statTotal" class="text-lg font-extrabold mt-0.5">0</div>
+          </div>
+          <div class="glass-panel rounded-2xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Pinned</div>
+            <div id="statPinned" class="text-lg font-extrabold text-indigo-400 mt-0.5">0</div>
+          </div>
+          <div class="glass-panel rounded-2xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Vault Size</div>
+            <div id="statSize" class="text-lg font-extrabold font-mono mt-0.5">0 KB</div>
+          </div>
+          <div class="glass-panel rounded-2xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Storage</div>
+            <div id="statMode" class="text-xs font-bold text-sky-400 mt-1.5 truncate">IndexedDB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & View Controls -->
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Category Pills -->
+        <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Inline Search (Mobile) + Sort + Grid/List -->
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="dashSearchInput" type="text" placeholder="Filter..." class="w-32 sm:w-44 px-3 py-1.5 rounded-xl text-xs glass-input" />
+          <select id="sortSelect" class="px-2.5 py-1.5 rounded-xl text-xs font-medium glass-input">
+            <option value="recent_open">Recently Opened</option>
+            <option value="recent_update">Recently Updated</option>
+            <option value="most_used">Most Used</option>
+            <option value="title_asc">Title A–Z</option>
+          </select>
+          <div class="inline-flex p-0.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <button id="btnViewGrid" class="p-1.5 rounded-lg bg-[var(--bg-glass-strong)] text-indigo-400 shadow-sm" title="Grid View">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button id="btnViewList" class="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)]" title="Compact List View">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recently Opened Horizontal Strip -->
+      <section id="recentSection" class="hidden space-y-2.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">Recently Opened</div>
+        <div id="recentStrip" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
+      </section>
+
+      <!-- Pinned Section -->
+      <section id="pinnedSection" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+            <span>Pinned Tools</span>
+          </div>
+        </div>
+        <div id="pinnedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- All Tools Section -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div id="allToolsHeading" class="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">All Tools</div>
+          <span id="visibleCountLabel" class="text-[11px] font-mono text-[var(--ink-muted)]">0 items</span>
+        </div>
+        <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 4: FULL-VIEWPORT TOOL RUNNER
+       ========================================================================= -->
+  <div id="viewRunner" class="hidden fixed inset-0 z-40 flex flex-col bg-[var(--bg-canvas)]">
+    <!-- Slim 48px Frosted Glass Top Bar -->
+    <header id="runnerBar" class="h-12 px-3 sm:px-4 glass-strong border-x-0 border-t-0 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnRunnerBack" class="px-2.5 py-1.5 rounded-xl bg-[var(--bg-subtle)] hover:bg-indigo-500/20 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span class="hidden sm:inline">Vault</span>
+        </button>
+        <div id="runnerIconBox" class="w-7 h-7 rounded-lg squircle-icon flex items-center justify-center text-white shrink-0"></div>
+        <span id="runnerTitle" class="text-xs sm:text-sm font-bold truncate">Tool Title</span>
+        <span id="runnerCat" class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">Category</span>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btnRunnerReload" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Reload Tool">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button id="btnRunnerBlob" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Open in New Tab (Blob URL)">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+        <button id="btnRunnerFs" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Fullscreen">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button id="btnRunnerEdit" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Edit Tool">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button id="btnRunnerDownload" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Download .html">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btnRunnerCollapse" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]" title="Hide Bar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Corner Pill (when runner bar is collapsed) -->
+    <button id="btnRunnerRestore" class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full glass-strong text-[11px] font-bold text-indigo-400 shadow-lg flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      <span>Forma Bar</span>
+    </button>
+
+    <!-- Sandboxed Execution Frame -->
+    <iframe
+      id="runnerFrame"
+      class="w-full flex-1 border-0 bg-white"
+      sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-popups allow-same-origin"
+      title="Tool Execution Workspace"
+    ></iframe>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: TOOL CREATOR / EDITOR (Details & Code + Live Preview)
+       ========================================================================= -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-[#060814]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-strong rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h3 id="edHeading" class="text-sm font-extrabold">Add New Tool</h3>
+          <div class="inline-flex p-0.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <button id="edTabCode" class="px-3 py-1 rounded-lg text-[11px] font-bold btn-primary">Details &amp; Code</button>
+            <button id="edTabPreview" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-[var(--ink-secondary)]">Live Preview</button>
+          </div>
+        </div>
+        <button id="btnEdClose" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Body: Details & Code -->
+      <div id="edBodyCode" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Tool Title *</label>
+            <input id="edTitle" type="text" placeholder="e.g. Masking Gate Tester" class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Category (select or type new)</label>
+            <input id="edCategory" list="categoryDatalist" type="text" placeholder="Data & QA" class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+            <datalist id="categoryDatalist"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Description</label>
+            <input id="edDesc" type="text" placeholder="Short summary of what this HTML tool does..." class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Tags (comma-separated)</label>
+            <input id="edTags" type="text" placeholder="qa, csv, utility" class="w-full px-3.5 py-2 rounded-xl text-xs glass-input" />
+          </div>
+        </div>
+
+        <!-- Icon & Accent Pickers -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1.5">Icon (18 curated)</label>
+            <div id="iconPicker" class="grid grid-cols-9 gap-1.5"></div>
+          </div>
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1.5">Accent Color</label>
+              <div id="accentPicker" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer pt-1">
+              <input id="edPinned" type="checkbox" class="rounded accent-indigo-500" />
+              <span>Pin to top of Dashboard</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dual HTML Input -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-[11px] font-semibold text-[var(--ink-secondary)]">Standalone HTML Code *</label>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span id="edCodeStats" class="font-mono text-[var(--ink-muted)]">0 lines • 0.0 KB</span>
+              <button id="btnEdUpload" type="button" class="px-2.5 py-1 rounded-lg glass-panel text-sky-400 font-semibold hover:border-sky-400/50">Upload .html</button>
+              <input id="edFileInput" type="file" accept=".html,.htm" class="hidden" />
+              <button id="btnEdClear" type="button" class="px-2 py-1 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-muted)]">Clear</button>
+            </div>
+          </div>
+
+          <div id="edDropzone" class="rounded-2xl border border-dashed border-indigo-400/35 bg-[var(--bg-subtle)] p-2 transition-colors">
+            <textarea
+              id="edHtml"
+              rows="10"
+              placeholder="Paste full <!DOCTYPE html>... code here, or drag & drop an .html file into this box."
+              class="w-full bg-transparent text-xs font-mono text-[var(--ink-primary)] focus:outline-none p-2 resize-y"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body: Live Preview -->
+      <div id="edBodyPreview" class="hidden flex-1 bg-white min-h-[420px]">
+        <iframe id="edPreviewFrame" class="w-full h-full min-h-[420px] border-0" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
+        <div>
+          <button id="btnEdDelete" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/15 transition-colors">Delete Tool</button>
+          <div id="edDeleteConfirm" class="hidden inline-flex items-center gap-2">
+            <span class="text-xs text-rose-400 font-semibold">Confirm delete?</span>
+            <button id="btnEdDeleteYes" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Yes, Delete</button>
+            <button id="btnEdDeleteNo" class="px-2.5 py-1 rounded-lg glass-panel text-xs">Cancel</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnEdCancel" class="px-4 py-2 rounded-xl text-xs font-semibold glass-panel">Cancel</button>
+          <button id="btnEdSave" class="px-5 py-2 rounded-xl text-xs font-bold btn-primary">Save Tool</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: COMMAND PALETTE (⌘K / Ctrl+K)
+       ========================================================================= -->
+  <div id="cmdModal" class="hidden fixed inset-0 z-50 bg-[#060814]/65 backdrop-blur-md flex items-start justify-center pt-[12vh] p-4">
+    <div class="glass-strong rounded-3xl w-full max-w-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center gap-3">
+        <svg class="w-4 h-4 text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmdInput" type="text" placeholder="Jump to a tool or run an action..." class="w-full bg-transparent text-sm focus:outline-none" />
+        <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--ink-muted)]">ESC</kbd>
+      </div>
+      <div id="cmdList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: SETTINGS, BACKUP & SUPABASE SYNC
+       ========================================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#060814]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-strong rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Vault Settings &amp; Cloud Sync</h3>
+        <button id="btnSetClose" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 flex items-center gap-2 border-b border-[var(--border-hairline)] pb-3">
+        <button data-stab="general" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-primary">Workspace &amp; Backup</button>
+        <button data-stab="supabase" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]">Supabase Sync</button>
+        <button data-stab="schema" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]">schema.sql</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Tab: General & Backup -->
+        <div id="stabGeneral" class="space-y-5">
+          <div class="space-y-2">
+            <label class="block text-xs font-bold">Workspace Name</label>
+            <div class="flex gap-2">
+              <input id="setWsName" type="text" class="flex-1 px-3.5 py-2 rounded-xl text-xs glass-input" />
+              <button id="btnSetSaveWs" class="px-4 py-2 rounded-xl text-xs font-bold btn-primary">Save</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold">Rename / Merge Category</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="setCatFrom" class="px-3 py-2 rounded-xl text-xs glass-input"></select>
+              <input id="setCatTo" type="text" placeholder="New category name" class="px-3 py-2 rounded-xl text-xs glass-input" />
+              <button id="btnRenameCat" class="px-3 py-2 rounded-xl text-xs font-semibold glass-panel hover:border-indigo-400/50">Rename</button>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-[var(--border-hairline)]">
+            <label class="block text-xs font-bold">Data Portability (JSON Backup)</label>
+            <p class="text-[11px] text-[var(--ink-secondary)]">Export all tools including full HTML code, or restore from a JSON backup.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnExportJson" class="px-4 py-2 rounded-xl text-xs font-bold btn-primary">Export All Tools (JSON)</button>
+              <button id="btnImportJson" class="px-4 py-2 rounded-xl text-xs font-semibold glass-panel hover:border-indigo-400/50">Import JSON Backup</button>
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Supabase Sync -->
+        <div id="stabSupabase" class="hidden space-y-3.5">
+          <p class="text-xs text-[var(--ink-secondary)]">Connect your Supabase project to push/pull tools from the <span class="font-mono">tools</span> table.</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Supabase URL</label>
+            <input id="setSbUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Supabase Anon Key</label>
+            <input id="setSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btnSaveSbCfg" class="px-4 py-2 rounded-xl text-xs font-semibold glass-panel">Save Config</button>
+            <button id="btnSbPush" class="px-4 py-2 rounded-xl text-xs font-bold btn-primary">Push Local → Cloud</button>
+            <button id="btnSbPull" class="px-4 py-2 rounded-xl text-xs font-semibold glass-panel hover:border-sky-400/50">Pull Cloud → Local</button>
+          </div>
+        </div>
+
+        <!-- Tab: schema.sql -->
+        <div id="stabSchema" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">PostgreSQL Schema + RLS Policies</span>
+            <button id="btnCopySchema" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-primary">Copy schema.sql</button>
+          </div>
+          <pre id="schemaCodeBox" class="p-3.5 rounded-2xl bg-[#04060F] text-indigo-200 border border-indigo-500/25 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ICONS (18 CURATED LUCIDE-STYLE INLINE SVGS) & 8 COOL ACCENT SWATCHES
+    // =========================================================================
+    const ICONS = {
+      shield:   '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+      grid:     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+      trophy:   '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+      wrench:   '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      code:     '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+      table:    '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
+      chart:    '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+      calc:     '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/>',
+      bolt:     '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      layers:   '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+      users:    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      file:     '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+      sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>',
+      terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+      sliders:  '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>',
+      globe:    '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'
+    };
+
+    const ACCENTS = {
+      sapphire:       { hex: '#2563EB', grad: 'linear-gradient(135deg,#2563EB,#3B82F6)' },
+      indigo:         { hex: '#4F46E5', grad: 'linear-gradient(135deg,#4F46E5,#6366F1)' },
+      royalViolet:    { hex: '#7C3AED', grad: 'linear-gradient(135deg,#6D28D9,#8B5CF6)' },
+      electricPurple: { hex: '#9333EA', grad: 'linear-gradient(135deg,#7E22CE,#A855F7)' },
+      arcticCyan:     { hex: '#0891B2', grad: 'linear-gradient(135deg,#0891B2,#06B6D4)' },
+      skyBlue:        { hex: '#0284C7', grad: 'linear-gradient(135deg,#0284C7,#38BDF8)' },
+      magentaViolet:  { hex: '#C026D3', grad: 'linear-gradient(135deg,#A21CAF,#D946EF)' },
+      deepTeal:       { hex: '#0D9488', grad: 'linear-gradient(135deg,#0F766E,#14B8A6)' }
+    };
+
+    const SCHEMA_SQL = `-- supabase/schema.sql — Forma Blue-Violet Vault
+CREATE TABLE IF NOT EXISTS public.tools (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  category TEXT DEFAULT 'General',
+  tags TEXT[] DEFAULT '{}',
+  icon TEXT DEFAULT 'wrench',
+  accent_color TEXT DEFAULT 'indigo',
+  html_content TEXT NOT NULL,
+  is_pinned BOOLEAN DEFAULT FALSE,
+  open_count INTEGER DEFAULT 0,
+  size_bytes INTEGER DEFAULT 0,
+  last_opened_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_tools_user_updated ON public.tools(user_id, updated_at DESC);
+ALTER TABLE public.tools ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Owner full access" ON public.tools
+  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`;
+
+    // =========================================================================
+    // 2. THREE PRE-LOADED STANDALONE HTML MICRO-TOOLS (BLUE-VIOLET STYLED)
+    // =========================================================================
+    const TOOL_MASKING = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Masking Gate Tester</title><style>
+*{box-sizing:border-box;font-family:'Plus Jakarta Sans',-apple-system,sans-serif}body{margin:0;padding:24px;background:#F2F5FE;color:#0F142B}.wrap{max-width:1020px;margin:0 auto;display:grid;gap:16px}.card{background:#fff;border:1px solid #E0E7FF;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(49,46,129,.06)}h1{margin:0 0 4px;font-size:18px}.sub{margin:0;font-size:12px;color:#525C82}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:#F8FAFF;border:1px solid #E0E7FF;border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px;margin-top:4px}.kpi span{font-size:11px;color:#525C82;font-weight:600}label{font-size:12px;font-weight:600;color:#312E81;display:flex;flex-direction:column;gap:5px}input[type=text],select{padding:8px 10px;border:1px solid #C7D2FE;border-radius:10px;font-size:13px}button{padding:8px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#2563EB,#4F46E5,#7C3AED);color:#fff;font-size:12px;font-weight:700;cursor:pointer}.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}.m{background:#E0E7FF;color:#4338CA}.s{background:#DCFCE7;color:#15803D}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EEF2FF}th{font-size:11px;color:#525C82;text-transform:uppercase}</style></head><body><div class="wrap"><div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><div><h1>Masking Gate Tester (2-Gate Detector)</h1><p class="sub">Simulate Gate 1 (XXX+) &amp; Gate 2 (multi-word XX), test single names, or import a CSV with <code>cust_name</code>.</p></div><div style="display:flex;gap:8px"><label style="cursor:pointer;background:#EEF2FF;padding:8px 12px;border-radius:10px;border:1px solid #C7D2FE;font-size:12px;color:#4338CA">Import CSV<input id="csv" type="file" accept=".csv,.txt" style="display:none"></label><button onclick="exportCsv()">Export CSV</button></div></div><div class="card grid"><label>Gate 1 Min X: <b id="l1">3</b><input id="g1x" type="range" min="1" max="6" value="3"></label><label>Gate 1 Position<select id="g1p"><option value="anywhere">Anywhere</option><option value="suffix">Suffix Only</option></select></label><label>Gate 2 Min X/Word: <b id="l2">2</b><input id="g2x" type="range" min="1" max="5" value="2"></label><label>Gate 2 Min Words: <b id="l3">2</b><input id="g2w" type="range" min="2" max="4" value="2"></label></div><div class="card"><label>Quick Single-Name Tester<input id="q" type="text" placeholder="Type any name e.g. ALEXX PRATAMA, REXXY, or ITA ROSXXX"></label><div id="qout" style="margin-top:8px;font-size:13px;color:#525C82">Type a name above for instant evaluation.</div></div><div class="kpis"><div class="kpi"><span>Total Rows</span><b id="kTot">0</b></div><div class="kpi"><span>Detected Masking</span><b id="kMask" style="color:#4F46E5">0</b></div><div class="kpi"><span>Safe / Unmasked</span><b id="kSafe" style="color:#15803D">0</b></div><div class="kpi"><span>Unmasked with X</span><b id="kUx" style="color:#7C3AED">0</b></div></div><div class="card" style="overflow-x:auto"><table><thead><tr><th>#</th><th>cust_name</th><th>Status</th><th>Reason</th></tr></thead><tbody id="tb"></tbody></table></div></div><script>
+const $=id=>document.getElementById(id);
+let rows=['ITA ROSXXX','HARYAXX TANXX','ALEXX PRATAMA','REXXY','BUDIOXX','DNID MUHXXXXX','AMEX MAUXXXX','08XXXXXXXXXX','FX FANNY','ERIX EXTRADA','MAXX COFFEE','OTXXXXXX - XXXXXXXX','ALEXX','JREXX'];
+let evaluated=[];
+function evalName(raw){const s=(raw||'').trim().toUpperCase();if(!s)return{m:false,ux:false,r:'Empty'};const x1=+$('g1x').value,p1=$('g1p').value,x2=+$('g2x').value,w2=+$('g2w').value;const words=s.split(/\\s+/).map(w=>w.replace(/[.,-]+$/,'')).filter(Boolean);const rx1=new RegExp(p1==='suffix'?'X{'+x1+',}$':'X{'+x1+',}');const rx2=new RegExp('X{'+x2+',}$');if(p1==='anywhere'?rx1.test(s):words.some(w=>rx1.test(w)))return{m:true,ux:false,r:'Gate 1 ('+x1+'+ X '+p1+')'};const m2=words.filter(w=>rx2.test(w));if(m2.length>=w2)return{m:true,ux:false,r:'Gate 2 ('+m2.length+' words ending '+x2+'+ X)'};return{m:false,ux:s.includes('X'),r:'Safe / Non-Masking'};}
+function render(){$('l1').textContent=$('g1x').value;$('l2').textContent=$('g2x').value;$('l3').textContent=$('g2w').value;const qv=$('q').value;if(qv.trim()){const r=evalName(qv);$('qout').innerHTML='<span class="pill '+(r.m?'m':'s')+'">'+(r.m?'MASKING':'SAFE')+'</span> &nbsp;'+r.r;}else $('qout').textContent='Type a name above for instant evaluation.';let mc=0,sc=0,ux=0;evaluated=rows.map((n,i)=>{const r=evalName(n);if(r.m)mc++;else{sc++;if(r.ux)ux++;}return{i:i+1,n,...r};});$('kTot').textContent=evaluated.length;$('kMask').textContent=mc;$('kSafe').textContent=sc;$('kUx').textContent=ux;$('tb').innerHTML=evaluated.slice(0,250).map(x=>'<tr><td>'+x.i+'</td><td><b>'+x.n+'</b></td><td><span class="pill '+(x.m?'m':'s')+'">'+(x.m?'MASKING':'SAFE')+'</span></td><td>'+x.r+'</td></tr>').join('');}
+$('csv').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{const lines=ev.target.result.split(/\\r?\\n/).filter(l=>l.trim());if(!lines.length)return;const d=lines[0].includes(';')?';':',';const h=lines[0].split(d).map(s=>s.replace(/^"|"$/g,'').trim().toLowerCase());let ci=h.findIndex(x=>['cust_name','customer_name','name','nama'].includes(x));if(ci<0)ci=0;rows=lines.slice(1).map(l=>(l.split(d)[ci]||'').replace(/^"|"$/g,'').trim()).filter(Boolean);render();};rd.readAsText(f);});
+function exportCsv(){const csv='cust_name,status,reason\\n'+evaluated.map(x=>'"'+x.n.replace(/"/g,'""')+'",'+(x.m?'MASKING':'SAFE')+',"'+x.r+'"').join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='masking_results.csv';a.click();}
+['g1x','g1p','g2x','g2w','q'].forEach(i=>$(i).addEventListener('input',render));render();
+<\/script></body></html>`;
+
+    const TOOL_SEAT = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Quick Seat Picker</title><style>
+*{box-sizing:border-box;font-family:'Plus Jakarta Sans',-apple-system,sans-serif}body{margin:0;padding:24px;background:#F2F5FE;color:#0F142B}.wrap{max-width:960px;margin:0 auto;display:grid;gap:16px}.card{background:#fff;border:1px solid #E0E7FF;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(49,46,129,.06)}h1{margin:0 0 4px;font-size:18px}.sub{margin:0;font-size:12px;color:#525C82}textarea,input{padding:8px 10px;border:1px solid #C7D2FE;border-radius:10px;font-size:13px}textarea{width:100%}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}button{padding:8px 14px;border-radius:10px;border:0;font-size:12px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#2563EB,#4F46E5,#7C3AED);color:#fff}button.sec{background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE}.grid{display:grid;gap:10px;margin-top:12px}.seat{background:#F8FAFF;border:1.5px solid #E0E7FF;border-radius:12px;padding:12px;text-align:center;cursor:pointer;user-select:none;transition:all .15s}.seat:hover{border-color:#4F46E5}.seat.sel{border-color:#7C3AED;background:#F3E8FF}.seat.locked{border-color:#2563EB;background:#DBEAFE}.seat b{display:block;font-size:10px;color:#525C82;text-transform:uppercase}.seat span{display:block;font-size:13px;font-weight:700;margin-top:4px}</style></head><body><div class="wrap"><div class="card"><h1>Quick Seat Picker</h1><p class="sub">Enter participants, configure rows &amp; columns, shuffle seats, click two seats to swap, or double-click to lock.</p></div><div class="card"><textarea id="names" rows="3">Alya, Budi, Citra, Dimas, Eka, Fajar, Gita, Hendra, Intan, Joko, Kartika, Lutfi</textarea><div class="bar"><label style="font-size:12px;font-weight:600">Rows: <input id="rows" type="number" min="1" max="12" value="3" style="width:60px"></label><label style="font-size:12px;font-weight:600">Cols: <input id="cols" type="number" min="2" max="8" value="4" style="width:60px"></label><button onclick="loadSeats(true)">Shuffle Unlocked</button><button class="sec" onclick="exportCsv()">Export CSV</button></div></div><div class="card"><div id="grid" class="grid"></div></div></div><script>
+let seats=[],selIdx=-1;
+function loadSeats(shuffle){const r=Math.max(1,+document.getElementById('rows').value||3),c=Math.max(2,+document.getElementById('cols').value||4),tot=r*c;const names=document.getElementById('names').value.split(/[,\\n]+/).map(s=>s.trim()).filter(Boolean);if(seats.length!==tot){seats=Array.from({length:tot},(_,i)=>({name:names[i]||'',locked:false}));}else if(shuffle){const freeIdx=[],freeNames=[];seats.forEach((s,i)=>{if(!s.locked){freeIdx.push(i);freeNames.push(s.name);}});for(let i=freeNames.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[freeNames[i],freeNames[j]]=[freeNames[j],freeNames[i]];}freeIdx.forEach((idx,k)=>{seats[idx].name=freeNames[k];});}draw(c);}
+function draw(c){const g=document.getElementById('grid');g.style.gridTemplateColumns='repeat('+c+',minmax(0,1fr))';g.innerHTML=seats.map((s,i)=>'<div class="seat '+(s.locked?'locked ':'')+(selIdx===i?'sel':'')+'" onclick="clickSeat('+i+')" ondblclick="toggleLock('+i+')"><b>Seat '+(i+1)+(s.locked?' (Locked)':'')+'</b><span>'+(s.name||'Empty')+'</span></div>').join('');}
+function clickSeat(i){if(selIdx===-1){selIdx=i;}else if(selIdx===i){selIdx=-1;}else{[seats[selIdx].name,seats[i].name]=[seats[i].name,seats[selIdx].name];selIdx=-1;}draw(+document.getElementById('cols').value||4);}
+function toggleLock(i){seats[i].locked=!seats[i].locked;selIdx=-1;draw(+document.getElementById('cols').value||4);}
+function exportCsv(){const csv='Seat,Participant,Locked\\n'+seats.map((s,i)=>(i+1)+',"'+s.name+'",'+s.locked).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='seat_plan.csv';a.click();}
+['rows','cols'].forEach(id=>document.getElementById(id).addEventListener('input',()=>loadSeats(false)));loadSeats(true);
+<\/script></body></html>`;
+
+    const TOOL_TOP10 = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Top 10 Ranker & Scorer</title><style>
+*{box-sizing:border-box;font-family:'Plus Jakarta Sans',-apple-system,sans-serif}body{margin:0;padding:24px;background:#F2F5FE;color:#0F142B}.wrap{max-width:960px;margin:0 auto;display:grid;gap:16px}.card{background:#fff;border:1px solid #E0E7FF;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(49,46,129,.06)}h1{margin:0 0 4px;font-size:18px}.sub{margin:0;font-size:12px;color:#525C82}input{padding:7px 9px;border:1px solid #C7D2FE;border-radius:8px;font-size:12px}button{padding:7px 13px;border-radius:10px;border:0;background:linear-gradient(135deg,#2563EB,#4F46E5,#7C3AED);color:#fff;font-size:12px;font-weight:700;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.item{display:grid;grid-template-columns:34px 1fr 70px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF2FF}.rk{width:28px;height:28px;border-radius:8px;background:#E0E7FF;color:#4338CA;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}.barbg{height:7px;background:#EEF2FF;border-radius:999px;overflow:hidden;margin-top:4px}.bar{height:100%;background:linear-gradient(90deg,#2563EB,#4F46E5,#7C3AED)}</style></head><body><div class="wrap"><div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><h1>Top 10 Ranker &amp; Scorer</h1><p class="sub">Adjust multi-criteria weights, add items, and export the live Top 10 leaderboard.</p></div><button onclick="exp()">Export CSV</button></div><div class="card row"><label style="font-size:12px;font-weight:600">Impact (%): <input id="w1" type="number" value="50" style="width:62px"></label><label style="font-size:12px;font-weight:600">Speed (%): <input id="w2" type="number" value="30" style="width:62px"></label><label style="font-size:12px;font-weight:600">Quality (%): <input id="w3" type="number" value="20" style="width:62px"></label></div><div class="card row"><input id="nName" placeholder="Candidate name" style="flex:1;min-width:150px"><input id="n1" type="number" placeholder="Impact" value="85" style="width:76px"><input id="n2" type="number" placeholder="Speed" value="80" style="width:76px"><input id="n3" type="number" placeholder="Quality" value="90" style="width:76px"><button onclick="addItem()">+ Add</button></div><div class="card" id="board"></div></div><script>
+let items=[{n:'Sudirman Hub',a:94,b:88,c:92},{n:'Thamrin Core',a:90,b:92,c:89},{n:'Kuningan Ops',a:86,b:84,c:91},{n:'Senayan Lab',a:82,b:90,c:85},{n:'Kemang Studio',a:79,b:82,c:84}];
+let ranked=[];
+function calc(){const w1=+document.getElementById('w1').value||0,w2=+document.getElementById('w2').value||0,w3=+document.getElementById('w3').value||0,tot=w1+w2+w3||1;ranked=items.map(x=>({...x,score:+((x.a*w1+x.b*w2+x.c*w3)/tot).toFixed(1)})).sort((a,b)=>b.score-a.score).slice(0,10);const mx=ranked[0]?ranked[0].score:1;document.getElementById('board').innerHTML=ranked.map((x,i)=>'<div class="item"><div class="rk">#'+(i+1)+'</div><div><b style="font-size:13px">'+x.n+'</b><div class="barbg"><div class="bar" style="width:'+Math.max(5,Math.round(x.score/mx*100))+'%"></div></div></div><div style="text-align:right;font-weight:700">'+x.score+'</div></div>').join('');}
+function addItem(){const n=document.getElementById('nName').value.trim();if(!n)return;items.push({n,a:+document.getElementById('n1').value||0,b:+document.getElementById('n2').value||0,c:+document.getElementById('n3').value||0});document.getElementById('nName').value='';calc();}
+function exp(){const csv='Rank,Name,WeightedScore\\n'+ranked.map((x,i)=>(i+1)+',"'+x.n+'",'+x.score).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='top10_ranker.csv';a.click();}
+['w1','w2','w3'].forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
+<\/script></body></html>`;
+
+    // =========================================================================
+    // 3. INDEXEDDB SPLIT-STORE ENGINE (FormaBlueVaultDB: meta + code)
+    // =========================================================================
+    const DB_NAME = 'FormaBlueVaultDB';
+    const DB_VER = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('code')) d.createObjectStore('code', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAllMeta() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('meta', 'readonly');
+        const req = tx.objectStore('meta').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetCode(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('code', 'readonly');
+        const req = tx.objectStore('code').get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.html_content : '');
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutTool(meta, html) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['meta', 'code'], 'readwrite');
+        tx.objectStore('meta').put(meta);
+        if (typeof html === 'string') tx.objectStore('code').put({ id: meta.id, html_content: html });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbDeleteTool(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['meta', 'code'], 'readwrite');
+        tx.objectStore('meta').delete(id);
+        tx.objectStore('code').delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+    const slugify = (s) => String(s || 'tool').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tool';
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const state = {
+      view: 'landing', // 'landing' | 'login' | 'dashboard' | 'runner'
+      session: JSON.parse(localStorage.getItem('forma_session') || 'null'),
+      workspaceName: localStorage.getItem('forma_ws_name') || 'Forma Vault',
+      sbUrl: localStorage.getItem('forma_sb_url') || '',
+      sbKey: localStorage.getItem('forma_sb_key') || '',
+
+      tools: [],
+      category: 'All',
+      sort: 'recent_open',
+      viewMode: 'grid', // 'grid' | 'list'
+      search: '',
+
+      activeToolId: null,
+      activeToolHtml: '',
+      editId: null,
+      edIcon: 'wrench',
+      edAccent: 'indigo',
+      cmdIdx: 0,
+      cmdItems: []
+    };
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); }
+      catch { showToast('Copy failed.'); }
+      document.body.removeChild(ta);
+    }
+
+    function formatKB(bytes) {
+      return `${((bytes || 0) / 1024).toFixed(1)} KB`;
+    }
+
+    function relTime(iso) {
+      if (!iso) return 'Never';
+      const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function iconSvg(name, cls = 'w-5 h-5') {
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.wrench}</svg>`;
+    }
+
+    // =========================================================================
+    // 5. THEME, NAVIGATION & SEEDING
+    // =========================================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'light') { html.classList.remove('dark'); html.classList.add('light'); }
+      else { html.classList.remove('light'); html.classList.add('dark'); }
+      localStorage.setItem('forma_theme', theme);
+    }
+
+    function setView(v) {
+      state.view = v;
+      $('viewLanding').classList.toggle('hidden', v !== 'landing');
+      $('viewLogin').classList.toggle('hidden', v !== 'login');
+      $('viewDashboard').classList.toggle('hidden', v !== 'dashboard');
+      $('viewRunner').classList.toggle('hidden', v !== 'runner');
+      if (v === 'dashboard') renderDashboard();
+    }
+
+    async function seedIfEmpty() {
+      const existing = await dbGetAllMeta();
+      if (existing.length > 0) { state.tools = existing; return; }
+      const now = new Date().toISOString();
+      const seeds = [
+        {
+          meta: {
+            id: uid(), title: 'Masking Gate Tester', slug: 'masking-gate-tester',
+            description: 'Interactive 2-Gate customer name masking simulator with single-name tester, CSV upload, and edge-case audit.',
+            category: 'Data & QA', tags: ['masking', 'csv', 'qa'], icon: 'shield', accent_color: 'sapphire',
+            is_pinned: true, open_count: 3, size_bytes: new Blob([TOOL_MASKING]).size,
+            last_opened_at: now, created_at: now, updated_at: now
+          },
+          html: TOOL_MASKING
+        },
+        {
+          meta: {
+            id: uid(), title: 'Quick Seat Picker', slug: 'quick-seat-picker',
+            description: 'Room seating & group randomizer with row/column controls, shuffle, click-to-swap, lock, and CSV export.',
+            category: 'Event', tags: ['seating', 'shuffle', 'event'], icon: 'grid', accent_color: 'skyBlue',
+            is_pinned: true, open_count: 2, size_bytes: new Blob([TOOL_SEAT]).size,
+            last_opened_at: new Date(Date.now() - 3600000).toISOString(), created_at: now, updated_at: now
+          },
+          html: TOOL_SEAT
+        },
+        {
+          meta: {
+            id: uid(), title: 'Top 10 Ranker & Scorer', slug: 'top-10-ranker-scorer',
+            description: 'Multi-criteria weighted scoring tool with live weight controls, auto-sorted Top 10 leaderboard, and CSV export.',
+            category: 'Analytics', tags: ['ranking', 'scoring', 'top10'], icon: 'trophy', accent_color: 'royalViolet',
+            is_pinned: false, open_count: 1, size_bytes: new Blob([TOOL_TOP10]).size,
+            last_opened_at: new Date(Date.now() - 7200000).toISOString(), created_at: now, updated_at: now
+          },
+          html: TOOL_TOP10
+        }
+      ];
+      for (const s of seeds) await dbPutTool(s.meta, s.html);
+      state.tools = await dbGetAllMeta();
+    }
+
+    // =========================================================================
+    // 6. DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      $('workspaceNameInput').value = state.workspaceName;
+      const userLabel = state.session?.email ? state.session.email.split('@')[0] : 'Owner';
+      $('dashGreeting').textContent = `Welcome back, ${userLabel}`;
+
+      // Stats
+      const totalBytes = state.tools.reduce((acc, t) => acc + (t.size_bytes || 0), 0);
+      const pinnedCount = state.tools.filter((t) => t.is_pinned).length;
+      $('statTotal').textContent = state.tools.length;
+      $('statPinned').textContent = pinnedCount;
+      $('statSize').textContent = formatKB(totalBytes);
+      $('statMode').textContent = state.session?.mode === 'supabase' ? 'Supabase Cloud' : 'Local IndexedDB';
+
+      // Category Pills
+      const cats = Array.from(new Set(state.tools.map((t) => t.category || 'General'))).sort();
+      const pillList = ['All', 'Pinned', ...cats];
+      $('categoryPills').innerHTML = pillList.map((c) => {
+        const active = state.category === c;
+        const cls = active
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold btn-primary shrink-0'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] shrink-0';
+        return `<button class="cat-pill ${cls}" data-cat="${esc(c)}">${esc(c)}</button>`;
+      }).join('');
+      document.querySelectorAll('.cat-pill').forEach((b) => {
+        b.onclick = () => { state.category = b.dataset.cat; renderDashboard(); };
+      });
+
+      // Recently Opened Strip
+      const recents = [...state.tools].filter((t) => t.last_opened_at)
+        .sort((a, b) => new Date(b.last_opened_at) - new Date(a.last_opened_at)).slice(0, 5);
+      $('recentSection').classList.toggle('hidden', recents.length === 0 || state.search.trim() !== '');
+      $('recentStrip').innerHTML = recents.map((t) => {
+        const acc = ACCENTS[t.accent_color] || ACCENTS.indigo;
+        return `
+          <button data-launch="${t.id}" class="glass-panel hover:border-indigo-400/50 rounded-2xl px-3 py-2 flex items-center gap-2.5 shrink-0 transition-all">
+            <span class="w-7 h-7 rounded-lg squircle-icon text-white flex items-center justify-center" style="background:${acc.grad}">${iconSvg(t.icon, 'w-3.5 h-3.5')}</span>
+            <span class="text-left">
+              <span class="block text-xs font-bold leading-tight">${esc(t.title)}</span>
+              <span class="block text-[10px] text-[var(--ink-muted)]">${relTime(t.last_opened_at)}</span>
+            </span>
+          </button>`;
+      }).join('');
+
+      // Filter & Sort
+      const q = state.search.trim().toLowerCase();
+      let list = state.tools.filter((t) => {
+        if (state.category === 'Pinned' && !t.is_pinned) return false;
+        if (state.category !== 'All' && state.category !== 'Pinned' && (t.category || 'General') !== state.category) return false;
+        if (q) {
+          const hay = `${t.title} ${t.description} ${t.category} ${(t.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sort === 'recent_open') return new Date(b.last_opened_at || 0) - new Date(a.last_opened_at || 0);
+        if (state.sort === 'recent_update') return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+        if (state.sort === 'most_used') return (b.open_count || 0) - (a.open_count || 0);
+        return (a.title || '').localeCompare(b.title || '');
+      });
+
+      // Pinned vs All
+      const showPinnedSection = state.category === 'All' && !q && list.some((t) => t.is_pinned);
+      const pinnedItems = showPinnedSection ? list.filter((t) => t.is_pinned) : [];
+      const mainItems = showPinnedSection ? list.filter((t) => !t.is_pinned) : list;
+
+      const gridCls = state.viewMode === 'list'
+        ? 'grid grid-cols-1 gap-2.5'
+        : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+
+      $('pinnedSection').classList.toggle('hidden', !showPinnedSection);
+      $('pinnedGrid').className = gridCls;
+      $('pinnedGrid').innerHTML = pinnedItems.map(renderToolCard).join('');
+
+      $('toolsGrid').className = gridCls;
+      $('allToolsHeading').textContent = showPinnedSection ? 'Other Tools' : (state.category === 'All' ? 'All Tools' : state.category);
+      $('visibleCountLabel').textContent = `${list.length} ${list.length === 1 ? 'tool' : 'tools'}`;
+
+      if (mainItems.length === 0 && !showPinnedSection) {
+        $('toolsGrid').innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-10 text-center space-y-3">
+            <p class="text-sm font-bold">No tools found</p>
+            <p class="text-xs text-[var(--ink-secondary)]">Create a new tool or drag &amp; drop an .html file to get started.</p>
+            <button onclick="openEditor(null)" class="px-4 py-2 rounded-xl text-xs font-bold btn-primary">+ New Tool</button>
+          </div>`;
+      } else {
+        $('toolsGrid').innerHTML = mainItems.map(renderToolCard).join('');
+      }
+
+      bindCardEvents();
+    }
+
+    function renderToolCard(t) {
+      const acc = ACCENTS[t.accent_color] || ACCENTS.indigo;
+      const tagsHtml = (t.tags || []).slice(0, 3).map((tag) =>
+        `<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--ink-secondary)]">#${esc(tag)}</span>`
+      ).join('');
+
+      if (state.viewMode === 'list') {
+        return `
+          <div data-launch="${t.id}" class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 cursor-pointer group">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl squircle-icon text-white flex items-center justify-center shrink-0" style="background:${acc.grad}">${iconSvg(t.icon, 'w-4 h-4')}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold truncate">${esc(t.title)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 shrink-0">${esc(t.category || 'General')}</span>
+                </div>
+                <p class="text-[11px] text-[var(--ink-secondary)] truncate">${esc(t.description || 'Standalone HTML tool')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline text-[10px] font-mono text-[var(--ink-muted)]">${formatKB(t.size_bytes)}</span>
+              ${cardActionsHtml(t)}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div data-launch="${t.id}" class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 cursor-pointer group">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl squircle-icon text-white flex items-center justify-center shrink-0" style="background:${acc.grad}">${iconSvg(t.icon, 'w-5 h-5')}</div>
+              <div class="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                ${cardActionsHtml(t)}
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold truncate">${esc(t.title)}</h3>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 shrink-0">${esc(t.category || 'General')}</span>
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] mt-1.5 line-clamp-2 leading-relaxed">${esc(t.description || 'Standalone HTML utility ready to launch.')}</p>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 overflow-hidden">${tagsHtml}</div>
+            <span class="text-[10px] font-mono text-[var(--ink-muted)] shrink-0">${formatKB(t.size_bytes)} • ${relTime(t.last_opened_at)}</span>
+          </div>
+        </div>`;
+    }
+
+    function cardActionsHtml(t) {
+      return `
+        <button data-act="pin" data-id="${t.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] ${t.is_pinned ? 'text-indigo-400' : 'text-[var(--ink-muted)]'}" title="${t.is_pinned ? 'Unpin' : 'Pin'}">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${t.is_pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+        </button>
+        <button data-act="edit" data-id="${t.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]" title="Edit">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button data-act="dup" data-id="${t.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]" title="Duplicate">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button data-act="del" data-id="${t.id}" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-[var(--ink-muted)] hover:text-rose-400" title="Delete">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>`;
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll('[data-launch]').forEach((el) => {
+        el.onclick = () => launchTool(el.dataset.launch);
+      });
+      document.querySelectorAll('[data-act]').forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const { act, id } = btn.dataset;
+          const tool = state.tools.find((t) => t.id === id);
+          if (!tool) return;
+          if (act === 'pin') {
+            tool.is_pinned = !tool.is_pinned;
+            await dbPutTool(tool);
+            renderDashboard();
+            showToast(tool.is_pinned ? 'Tool pinned.' : 'Tool unpinned.');
+          } else if (act === 'edit') {
+            openEditor(id);
+          } else if (act === 'dup') {
+            const html = await dbGetCode(id);
+            const now = new Date().toISOString();
+            const copy = { ...tool, id: uid(), title: `${tool.title} (Copy)`, slug: slugify(tool.title + '-copy'), is_pinned: false, open_count: 0, created_at: now, updated_at: now };
+            await dbPutTool(copy, html);
+            state.tools = await dbGetAllMeta();
+            renderDashboard();
+            showToast('Tool duplicated.');
+          } else if (act === 'del') {
+            openEditor(id, null, true);
+          }
+        };
+      });
+    }
+
+    // =========================================================================
+    // 7. TOOL RUNNER
+    // =========================================================================
+    async function launchTool(id) {
+      const meta = state.tools.find((t) => t.id === id);
+      if (!meta) return;
+      const html = await dbGetCode(id);
+      state.activeToolId = id;
+      state.activeToolHtml = html;
+
+      const acc = ACCENTS[meta.accent_color] || ACCENTS.indigo;
+      $('runnerIconBox').style.background = acc.grad;
+      $('runnerIconBox').innerHTML = iconSvg(meta.icon, 'w-4 h-4');
+      $('runnerTitle').textContent = meta.title;
+      $('runnerCat').textContent = meta.category || 'General';
+      $('runnerBar').classList.remove('hidden');
+      $('btnRunnerRestore').classList.add('hidden');
+      $('runnerFrame').srcdoc = html || '<p style="padding:24px;font-family:sans-serif">Empty HTML content.</p>';
+
+      setView('runner');
+
+      // Async usage tracking
+      meta.open_count = (meta.open_count || 0) + 1;
+      meta.last_opened_at = new Date().toISOString();
+      dbPutTool(meta);
+    }
+
+    // =========================================================================
+    // 8. TOOL CREATOR / EDITOR MODAL
+    // =========================================================================
+    function renderPickers() {
+      $('iconPicker').innerHTML = Object.keys(ICONS).map((k) => {
+        const sel = state.edIcon === k;
+        return `<button type="button" data-ic="${k}" class="p-2 rounded-xl flex items-center justify-center transition-all ${sel ? 'btn-primary' : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}">${iconSvg(k, 'w-4 h-4')}</button>`;
+      }).join('');
+      document.querySelectorAll('[data-ic]').forEach((b) => {
+        b.onclick = () => { state.edIcon = b.dataset.ic; renderPickers(); };
+      });
+
+      $('accentPicker').innerHTML = Object.entries(ACCENTS).map(([k, v]) => {
+        const sel = state.edAccent === k;
+        return `<button type="button" data-ac="${k}" class="w-7 h-7 rounded-full transition-transform ${sel ? 'ring-2 ring-white scale-110' : 'opacity-80 hover:opacity-100'}" style="background:${v.grad}" title="${k}"></button>`;
+      }).join('');
+      document.querySelectorAll('[data-ac]').forEach((b) => {
+        b.onclick = () => { state.edAccent = b.dataset.ac; renderPickers(); };
+      });
+    }
+
+    function updateCodeStats() {
+      const val = $('edHtml').value;
+      const lines = val ? val.split(/\r?\n/).length : 0;
+      const bytes = new Blob([val]).size;
+      $('edCodeStats').textContent = `${lines.toLocaleString()} lines • ${formatKB(bytes)}`;
+    }
+
+    async function openEditor(id = null, prefill = null, focusDelete = false) {
+      state.editId = id;
+      $('edDeleteConfirm').classList.add('hidden');
+      $('edBodyCode').classList.remove('hidden');
+      $('edBodyPreview').classList.add('hidden');
+      $('edTabCode').className = 'px-3 py-1 rounded-lg text-[11px] font-bold btn-primary';
+      $('edTabPreview').className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-[var(--ink-secondary)]';
+
+      const cats = Array.from(new Set(['Data & QA', 'Event', 'Analytics', 'Productivity', 'General', ...state.tools.map((t) => t.category).filter(Boolean)]));
+      $('categoryDatalist').innerHTML = cats.map((c) => `<option value="${esc(c)}"></option>`).join('');
+
+      if (id) {
+        const m = state.tools.find((t) => t.id === id);
+        const html = await dbGetCode(id);
+        $('edHeading').textContent = 'Edit Tool';
+        $('edTitle').value = m.title || '';
+        $('edCategory').value = m.category || 'General';
+        $('edDesc').value = m.description || '';
+        $('edTags').value = (m.tags || []).join(', ');
+        $('edPinned').checked = !!m.is_pinned;
+        $('edHtml').value = html || '';
+        state.edIcon = m.icon || 'wrench';
+        state.edAccent = m.accent_color || 'indigo';
+        $('btnEdDelete').classList.toggle('hidden', focusDelete);
+        if (focusDelete) $('edDeleteConfirm').classList.remove('hidden');
+      } else {
+        $('edHeading').textContent = 'Add New Tool';
+        $('edTitle').value = prefill?.title || '';
+        $('edCategory').value = 'General';
+        $('edDesc').value = '';
+        $('edTags').value = '';
+        $('edPinned').checked = false;
+        $('edHtml').value = prefill?.html || '';
+        state.edIcon = 'wrench';
+        state.edAccent = 'indigo';
+        $('btnEdDelete').classList.add('hidden');
+      }
+
+      renderPickers();
+      updateCodeStats();
+      $('editorModal').classList.remove('hidden');
+    }
+
+    async function saveEditor() {
+      const title = $('edTitle').value.trim();
+      const html = $('edHtml').value;
+      if (!title) { showToast('Please enter a tool title.'); return; }
+      if (!html.trim()) { showToast('Please provide HTML code.'); return; }
+
+      const now = new Date().toISOString();
+      const existing = state.editId ? state.tools.find((t) => t.id === state.editId) : null;
+      const meta = {
+        id: existing ? existing.id : uid(),
+        title,
+        slug: slugify(title),
+        description: $('edDesc').value.trim(),
+        category: $('edCategory').value.trim() || 'General',
+        tags: $('edTags').value.split(',').map((s) => s.trim()).filter(Boolean),
+        icon: state.edIcon,
+        accent_color: state.edAccent,
+        is_pinned: $('edPinned').checked,
+        open_count: existing ? (existing.open_count || 0) : 0,
+        size_bytes: new Blob([html]).size,
+        last_opened_at: existing ? existing.last_opened_at : null,
+        created_at: existing ? existing.created_at : now,
+        updated_at: now
+      };
+
+      await dbPutTool(meta, html);
+      state.tools = await dbGetAllMeta();
+      $('editorModal').classList.add('hidden');
+      if (state.view === 'runner' && state.activeToolId === meta.id) launchTool(meta.id);
+      else renderDashboard();
+      showToast(existing ? 'Tool updated.' : 'Tool saved to Vault.');
+    }
+
+    // =========================================================================
+    // 9. COMMAND PALETTE (⌘K)
+    // =========================================================================
+    function openCmd() {
+      $('cmdInput').value = '';
+      state.cmdIdx = 0;
+      renderCmdList();
+      $('cmdModal').classList.remove('hidden');
+      setTimeout(() => $('cmdInput').focus(), 20);
+    }
+
+    function renderCmdList() {
+      const q = $('cmdInput').value.trim().toLowerCase();
+      const actions = [
+        { type: 'act', label: 'New Tool', sub: 'Create or paste standalone HTML', run: () => openEditor(null) },
+        { type: 'act', label: 'Upload .html File', sub: 'Import HTML file from disk', run: () => $('quickUploadInput').click() },
+        { type: 'act', label: 'Toggle Midnight / Frost Glass', sub: 'Switch Dark & Light theme', run: () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark') },
+        { type: 'act', label: 'Open Vault Settings', sub: 'Backup JSON or Supabase Sync', run: openSettings }
+      ];
+      const toolHits = state.tools
+        .filter((t) => !q || `${t.title} ${t.category} ${(t.tags || []).join(' ')}`.toLowerCase().includes(q))
+        .map((t) => ({ type: 'tool', label: t.title, sub: `${t.category} • ${formatKB(t.size_bytes)}`, run: () => launchTool(t.id) }));
+      const actHits = actions.filter((a) => !q || `${a.label} ${a.sub}`.toLowerCase().includes(q));
+
+      state.cmdItems = [...toolHits, ...actHits];
+      if (state.cmdIdx >= state.cmdItems.length) state.cmdIdx = 0;
+
+      $('cmdList').innerHTML = state.cmdItems.length === 0
+        ? '<div class="p-4 text-center text-xs text-[var(--ink-muted)]">No matching tools or actions.</div>'
+        : state.cmdItems.map((it, idx) => `
+          <button data-cidx="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 transition-colors ${idx === state.cmdIdx ? 'btn-primary' : 'hover:bg-[var(--bg-subtle)]'}">
+            <span class="text-xs font-bold truncate">${esc(it.label)}</span>
+            <span class="text-[11px] ${idx === state.cmdIdx ? 'text-white/80' : 'text-[var(--ink-muted)]'} shrink-0">${esc(it.sub)}</span>
+          </button>`).join('');
+
+      document.querySelectorAll('[data-cidx]').forEach((b) => {
+        b.onclick = () => {
+          const item = state.cmdItems[+b.dataset.cidx];
+          $('cmdModal').classList.add('hidden');
+          if (item) item.run();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 10. SETTINGS, BACKUP & SUPABASE SYNC
+    // =========================================================================
+    function openSettings() {
+      $('setWsName').value = state.workspaceName;
+      $('setSbUrl').value = state.sbUrl;
+      $('setSbKey').value = state.sbKey;
+      $('schemaCodeBox').textContent = SCHEMA_SQL;
+      const cats = Array.from(new Set(state.tools.map((t) => t.category || 'General'))).sort();
+      $('setCatFrom').innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      $('settingsModal').classList.remove('hidden');
+    }
+
+    async function exportJsonBackup() {
+      const payload = [];
+      for (const m of state.tools) {
+        const html_content = await dbGetCode(m.id);
+        payload.push({ ...m, html_content });
+      }
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), workspace: state.workspaceName, tools: payload }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `forma_vault_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast(`Exported ${payload.length} tools.`);
+    }
+
+    async function supabaseSync(direction) {
+      const url = $('setSbUrl').value.trim().replace(/\/+$/, '');
+      const key = $('setSbKey').value.trim();
+      if (!url || !key) { showToast('Enter Supabase URL and Anon Key first.'); return; }
+      const token = state.session?.access_token || key;
+      const headers = { 'apikey': key, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+      try {
+        if (direction === 'push') {
+          for (const m of state.tools) {
+            const html_content = await dbGetCode(m.id);
+            const res = await fetch(`${url}/rest/v1/tools`, {
+              method: 'POST',
+              headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
+              body: JSON.stringify({ ...m, html_content, user_id: state.session?.user_id || undefined })
+            });
+            if (!res.ok) throw new Error(await res.text());
+          }
+          showToast(`Pushed ${state.tools.length} tools to Supabase.`);
+        } else {
+          const res = await fetch(`${url}/rest/v1/tools?select=*`, { headers });
+          if (!res.ok) throw new Error(await res.text());
+          const rows = await res.json();
+          for (const r of rows) {
+            const { html_content, ...meta } = r;
+            await dbPutTool({ ...meta, size_bytes: new Blob([html_content || '']).size }, html_content || '');
+          }
+          state.tools = await dbGetAllMeta();
+          renderDashboard();
+          showToast(`Pulled ${rows.length} tools from Supabase.`);
+        }
+      } catch (err) {
+        showToast(`Sync error: ${err.message.slice(0, 60)}`);
+      }
+    }
+
+    // =========================================================================
+    // 11. EVENT WIRING & BOOT
+    // =========================================================================
+    function initEvents() {
+      // Theme Toggles
+      document.querySelectorAll('.btn-theme').forEach((b) => {
+        b.onclick = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      // Landing Interactive Showcase
+      const scData = [
+        { t: 'Masking Gate Tester', m: '2-Gate Engine • Lazy Loaded', d: 'Test Gate 1 (XXX+) & Gate 2 (multi-word XX) rules live with CSV upload and single-name audit.' },
+        { t: 'Quick Seat Picker', m: 'Interactive Grid • CSV Export', d: 'Paste participant names, shuffle unlocked seats, click to swap, and export your room plan.' },
+        { t: 'Top 10 Ranker & Scorer', m: 'Weighted Scoring • Live Sort', d: 'Adjust multi-criteria weights on the fly and generate a clean Top 10 leaderboard.' }
+      ];
+      document.querySelectorAll('.sc-btn').forEach((b) => {
+        b.onclick = () => {
+          const idx = +b.dataset.sc;
+          document.querySelectorAll('.sc-btn').forEach((x) => x.classList.remove('border-indigo-400/60'));
+          b.classList.add('border-indigo-400/60');
+          $('scTitle').textContent = scData[idx].t;
+          $('scMeta').textContent = scData[idx].m;
+          $('scDesc').textContent = scData[idx].d;
+        };
+      });
+
+      const enterLocalDemo = () => {
+        state.session = { mode: 'local', email: 'owner@forma.local' };
+        localStorage.setItem('forma_session', JSON.stringify(state.session));
+        setView('dashboard');
+      };
+
+      $('btnLandSignIn').onclick = () => setView('login');
+      $('btnLandDemo').onclick = enterLocalDemo;
+      $('btnHeroLocal').onclick = enterLocalDemo;
+      $('btnHeroCloud').onclick = () => { setView('login'); $('authTabCloud').click(); };
+      $('btnShowcaseTry').onclick = enterLocalDemo;
+
+      // Login Page
+      $('btnLoginBack').onclick = () => setView('landing');
+      $('authTabLocal').onclick = () => {
+        $('authPanelLocal').classList.remove('hidden');
+        $('cloudLoginForm').classList.add('hidden');
+        $('authTabLocal').className = 'py-2 rounded-xl text-xs font-bold btn-primary transition-all';
+        $('authTabCloud').className = 'py-2 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all';
+      };
+      $('authTabCloud').onclick = () => {
+        $('authPanelLocal').classList.add('hidden');
+        $('cloudLoginForm').classList.remove('hidden');
+        $('authTabCloud').className = 'py-2 rounded-xl text-xs font-bold btn-primary transition-all';
+        $('authTabLocal').className = 'py-2 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all';
+      };
+      $('btnInstantDemo').onclick = enterLocalDemo;
+      $('localLoginForm').onsubmit = (e) => {
+        e.preventDefault();
+        state.session = { mode: 'local', email: $('locEmail').value.trim() || 'owner@forma.local' };
+        localStorage.setItem('forma_session', JSON.stringify(state.session));
+        setView('dashboard');
+      };
+      $('cloudLoginForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const url = $('sbUrl').value.trim().replace(/\/+$/, '');
+        const key = $('sbKey').value.trim();
+        const email = $('sbEmail').value.trim();
+        const password = $('sbPass').value;
+        const msg = $('cloudAuthMsg');
+        msg.className = 'text-[11px] px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-300';
+        msg.textContent = 'Authenticating with Supabase...';
+        try {
+          const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: { 'apikey': key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error_description || data.msg || 'Authentication failed');
+          state.sbUrl = url; state.sbKey = key;
+          localStorage.setItem('forma_sb_url', url);
+          localStorage.setItem('forma_sb_key', key);
+          state.session = { mode: 'supabase', email, access_token: data.access_token, user_id: data.user?.id };
+          localStorage.setItem('forma_session', JSON.stringify(state.session));
+          setView('dashboard');
+          showToast('Signed in with Supabase Cloud.');
+        } catch (err) {
+          msg.className = 'text-[11px] px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300';
+          msg.textContent = err.message;
+        }
+      };
+
+      // Dashboard Controls
+      $('btnDashLogo').onclick = () => setView('landing');
+      $('workspaceNameInput').onchange = (e) => {
+        state.workspaceName = e.target.value.trim() || 'Forma Vault';
+        localStorage.setItem('forma_ws_name', state.workspaceName);
+        showToast('Workspace name updated.');
+      };
+      $('btnOpenCmd').onclick = openCmd;
+      $('btnNewTool').onclick = () => openEditor(null);
+      $('btnQuickUpload').onclick = () => $('quickUploadInput').click();
+      $('quickUploadInput').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = (ev) => openEditor(null, { title: f.name.replace(/\.(html|htm)$/i, '').replace(/[_-]+/g, ' '), html: ev.target.result });
+        rd.readAsText(f); e.target.value = '';
+      };
+      $('btnOpenSettings').onclick = openSettings;
+      $('btnSignOut').onclick = () => {
+        state.session = null;
+        localStorage.removeItem('forma_session');
+        setView('login');
+        showToast('Signed out.');
+      };
+      $('dashSearchInput').oninput = (e) => { state.search = e.target.value; renderDashboard(); };
+      $('sortSelect').onchange = (e) => { state.sort = e.target.value; renderDashboard(); };
+      $('btnViewGrid').onclick = () => {
+        state.viewMode = 'grid';
+        $('btnViewGrid').className = 'p-1.5 rounded-lg bg-[var(--bg-glass-strong)] text-indigo-400 shadow-sm';
+        $('btnViewList').className = 'p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+        renderDashboard();
+      };
+      $('btnViewList').onclick = () => {
+        state.viewMode = 'list';
+        $('btnViewList').className = 'p-1.5 rounded-lg bg-[var(--bg-glass-strong)] text-indigo-400 shadow-sm';
+        $('btnViewGrid').className = 'p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+        renderDashboard();
+      };
+
+      // Global Drag & Drop .html on Dashboard
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => {
+        if (state.view !== 'dashboard') return;
+        e.preventDefault(); dragDepth++;
+        $('globalDropOverlay').classList.remove('hidden');
+      });
+      window.addEventListener('dragover', (e) => { if (state.view === 'dashboard') e.preventDefault(); });
+      window.addEventListener('dragleave', () => {
+        if (state.view !== 'dashboard') return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) $('globalDropOverlay').classList.add('hidden');
+      });
+      window.addEventListener('drop', (e) => {
+        if (state.view !== 'dashboard') return;
+        e.preventDefault(); dragDepth = 0;
+        $('globalDropOverlay').classList.add('hidden');
+        const f = e.dataTransfer.files[0];
+        if (f && /\.(html|htm)$/i.test(f.name)) {
+          const rd = new FileReader();
+          rd.onload = (ev) => openEditor(null, { title: f.name.replace(/\.(html|htm)$/i, '').replace(/[_-]+/g, ' '), html: ev.target.result });
+          rd.readAsText(f);
+        } else if (f) {
+          showToast('Please drop an .html file.');
+        }
+      });
+
+      // Runner Controls
+      $('btnRunnerBack').onclick = () => { $('runnerFrame').srcdoc = ''; setView('dashboard'); };
+      $('btnRunnerReload').onclick = () => { $('runnerFrame').srcdoc = state.activeToolHtml; showToast('Tool reloaded.'); };
+      $('btnRunnerBlob').onclick = () => {
+        const url = URL.createObjectURL(new Blob([state.activeToolHtml], { type: 'text/html' }));
+        window.open(url, '_blank');
+      };
+      $('btnRunnerFs').onclick = () => {
+        if (!document.fullscreenElement) $('viewRunner').requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+      $('btnRunnerEdit').onclick = () => openEditor(state.activeToolId);
+      $('btnRunnerDownload').onclick = () => {
+        const meta = state.tools.find((t) => t.id === state.activeToolId);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([state.activeToolHtml], { type: 'text/html' }));
+        a.download = `${meta?.slug || 'tool'}.html`;
+        a.click();
+      };
+      $('btnRunnerCollapse').onclick = () => { $('runnerBar').classList.add('hidden'); $('btnRunnerRestore').classList.remove('hidden'); };
+      $('btnRunnerRestore').onclick = () => { $('runnerBar').classList.remove('hidden'); $('btnRunnerRestore').classList.add('hidden'); };
+
+      // Editor Modal
+      $('btnEdClose').onclick = () => $('editorModal').classList.add('hidden');
+      $('btnEdCancel').onclick = () => $('editorModal').classList.add('hidden');
+      $('btnEdSave').onclick = saveEditor;
+      $('edHtml').oninput = updateCodeStats;
+      $('btnEdClear').onclick = () => { $('edHtml').value = ''; updateCodeStats(); };
+      $('btnEdUpload').onclick = () => $('edFileInput').click();
+      $('edFileInput').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = (ev) => {
+          $('edHtml').value = ev.target.result;
+          if (!$('edTitle').value.trim()) $('edTitle').value = f.name.replace(/\.(html|htm)$/i, '').replace(/[_-]+/g, ' ');
+          updateCodeStats();
+        };
+        rd.readAsText(f); e.target.value = '';
+      };
+      $('edTabCode').onclick = () => {
+        $('edBodyCode').classList.remove('hidden'); $('edBodyPreview').classList.add('hidden');
+        $('edTabCode').className = 'px-3 py-1 rounded-lg text-[11px] font-bold btn-primary';
+        $('edTabPreview').className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-[var(--ink-secondary)]';
+      };
+      $('edTabPreview').onclick = () => {
+        $('edBodyCode').classList.add('hidden'); $('edBodyPreview').classList.remove('hidden');
+        $('edTabPreview').className = 'px-3 py-1 rounded-lg text-[11px] font-bold btn-primary';
+        $('edTabCode').className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-[var(--ink-secondary)]';
+        $('edPreviewFrame').srcdoc = $('edHtml').value || '<p style="padding:20px;font-family:sans-serif">No HTML to preview.</p>';
+      };
+      $('btnEdDelete').onclick = () => { $('btnEdDelete').classList.add('hidden'); $('edDeleteConfirm').classList.remove('hidden'); };
+      $('btnEdDeleteNo').onclick = () => { $('edDeleteConfirm').classList.add('hidden'); $('btnEdDelete').classList.remove('hidden'); };
+      $('btnEdDeleteYes').onclick = async () => {
+        if (!state.editId) return;
+        await dbDeleteTool(state.editId);
+        state.tools = await dbGetAllMeta();
+        $('editorModal').classList.add('hidden');
+        if (state.view === 'runner' && state.activeToolId === state.editId) setView('dashboard');
+        else renderDashboard();
+        showToast('Tool deleted.');
+      };
+
+      // Command Palette Keyboard
+      $('cmdInput').oninput = () => { state.cmdIdx = 0; renderCmdList(); };
+      $('cmdModal').onclick = (e) => { if (e.target === $('cmdModal')) $('cmdModal').classList.add('hidden'); };
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && state.view === 'dashboard') {
+          e.preventDefault(); openCmd();
+        } else if (!$('cmdModal').classList.contains('hidden')) {
+          if (e.key === 'Escape') $('cmdModal').classList.add('hidden');
+          else if (e.key === 'ArrowDown') { e.preventDefault(); state.cmdIdx = (state.cmdIdx + 1) % Math.max(1, state.cmdItems.length); renderCmdList(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); state.cmdIdx = (state.cmdIdx - 1 + state.cmdItems.length) % Math.max(1, state.cmdItems.length); renderCmdList(); }
+          else if (e.key === 'Enter' && state.cmdItems[state.cmdIdx]) { e.preventDefault(); const it = state.cmdItems[state.cmdIdx]; $('cmdModal').classList.add('hidden'); it.run(); }
+        }
+      });
+
+      // Settings Modal
+      $('btnSetClose').onclick = () => $('settingsModal').classList.add('hidden');
+      document.querySelectorAll('.stab-btn').forEach((b) => {
+        b.onclick = () => {
+          const tab = b.dataset.stab;
+          document.querySelectorAll('.stab-btn').forEach((x) => {
+            x.className = x.dataset.stab === tab
+              ? 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-primary'
+              : 'stab-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]';
+          });
+          $('stabGeneral').classList.toggle('hidden', tab !== 'general');
+          $('stabSupabase').classList.toggle('hidden', tab !== 'supabase');
+          $('stabSchema').classList.toggle('hidden', tab !== 'schema');
+        };
+      });
+      $('btnSetSaveWs').onclick = () => {
+        state.workspaceName = $('setWsName').value.trim() || 'Forma Vault';
+        localStorage.setItem('forma_ws_name', state.workspaceName);
+        renderDashboard(); showToast('Workspace name saved.');
+      };
+      $('btnRenameCat').onclick = async () => {
+        const from = $('setCatFrom').value, to = $('setCatTo').value.trim();
+        if (!from || !to) return;
+        for (const t of state.tools) {
+          if ((t.category || 'General') === from) { t.category = to; await dbPutTool(t); }
+        }
+        state.tools = await dbGetAllMeta();
+        $('setCatTo').value = '';
+        renderDashboard(); openSettings();
+        showToast(`Renamed "${from}" → "${to}".`);
+      };
+      $('btnExportJson').onclick = exportJsonBackup;
+      $('btnImportJson').onclick = () => $('importJsonInput').click();
+      $('importJsonInput').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.tools || []);
+            for (const item of arr) {
+              const { html_content, ...meta } = item;
+              if (!meta.id) meta.id = uid();
+              meta.size_bytes = new Blob([html_content || '']).size;
+              await dbPutTool(meta, html_content || '');
+            }
+            state.tools = await dbGetAllMeta();
+            renderDashboard();
+            showToast(`Imported ${arr.length} tools.`);
+          } catch { showToast('Invalid JSON backup file.'); }
+        };
+        rd.readAsText(f); e.target.value = '';
+      };
+      $('btnSaveSbCfg').onclick = () => {
+        state.sbUrl = $('setSbUrl').value.trim().replace(/\/+$/, '');
+        state.sbKey = $('setSbKey').value.trim();
+        localStorage.setItem('forma_sb_url', state.sbUrl);
+        localStorage.setItem('forma_sb_key', state.sbKey);
+        showToast('Supabase config saved.');
+      };
+      $('btnSbPush').onclick = () => supabaseSync('push');
+      $('btnSbPull').onclick = () => supabaseSync('pull');
+      $('btnCopySchema').onclick = () => copyText(SCHEMA_SQL);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(localStorage.getItem('forma_theme') || 'dark');
+      await openDB();
+      await seedIfEmpty();
+      initEvents();
+      setView('landing');
+    });
+  </script>
+</body>
+</html>
