@@ -7,6 +7,7 @@ import {
   Plus, Search, UploadCloud, Loader2, Archive, Users, Lock, Layers, FolderTree, Activity, HardDrive,
 } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { ToolMetadata } from "@/types/tool";
 import { createClient } from "@/lib/supabase/client";
 import { exportBackup, importBackup, setLocked, setPinned } from "@/services/tools";
@@ -21,6 +22,12 @@ import CommandPalette, { type PaletteAction } from "./CommandPalette";
 
 type Sort = "updated" | "opened" | "popular" | "name";
 
+// Loaded on demand: the 3D ring code is only fetched when someone picks that view.
+const RingView = dynamic(() => import("./RingView"), {
+  ssr: false,
+  loading: () => <div className="glass-panel h-[420px] animate-pulse rounded-[2rem]" />,
+});
+
 const isHtml = (f: File) => /\.html?$/i.test(f.name);
 
 interface Props {
@@ -34,7 +41,8 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
   const supabase = useMemo(() => createClient(), []);
   const [tools, setTools] = useState(initialTools);
   const [category, setCategory] = useState("All");
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list" | "ring">("grid");
+  const last2d = useRef<"grid" | "list">("grid");
   const [sort, setSort] = useState<Sort>("updated");
   const [accent, setAccent] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -49,7 +57,8 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
   useEffect(() => setTools(initialTools), [initialTools]);
   useEffect(() => {
     const saved = localStorage.getItem("forma-view");
-    if (saved === "list" || saved === "grid") setView(saved);
+    if (saved === "list" || saved === "grid") { setView(saved); last2d.current = saved; }
+    else if (saved === "ring") setView("ring");
   }, []);
 
   const flash = useCallback((kind: "ok" | "err", text: string) => {
@@ -311,19 +320,21 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
                   <option value="name">Name</option>
                 </select>
               </label>
-              <div className="flex rounded-xl p-1" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }}>
-                {(["grid", "list"] as const).map((v) => (
-                  <button
-                    key={v}
-                    onClick={() => { setView(v); localStorage.setItem("forma-view", v); }}
-                    aria-label={`${v} view`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg transition"
-                    style={view === v ? { background: "var(--bg-glass-strong)", color: "var(--accent)", boxShadow: "var(--shadow-glass)" } : { color: "var(--ink-muted)" }}
-                  >
-                    {v === "grid" ? <LayoutGrid size={16} /> : <List size={16} />}
-                  </button>
-                ))}
-              </div>
+              {view !== "ring" && (
+                <div className="flex rounded-xl p-1" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }}>
+                  {(["grid", "list"] as const).map((v) => (
+                    <button
+                      key={v}
+                      onClick={() => { setView(v); last2d.current = v; localStorage.setItem("forma-view", v); }}
+                      aria-label={`${v} view`} title={v === "grid" ? "Grid" : "List"}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg transition"
+                      style={view === v ? { background: "var(--bg-glass-strong)", color: "var(--accent)", boxShadow: "var(--shadow-glass)" } : { color: "var(--ink-muted)" }}
+                    >
+                      {v === "grid" ? <LayoutGrid size={16} /> : <List size={16} />}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -331,7 +342,7 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
         {tools.length > 0 && <StatCards stats={stats} />}
 
         {tools.length > 0 && (
-          <div className="mb-7 flex items-center gap-3">
+          <div className="mb-7 flex flex-wrap items-center gap-2.5">
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
             <button className="pill" data-active={category === "All"} onClick={() => setCategory("All")}>All</button>
             {hasPinned && <button className="pill" data-active={category === "Pinned"} onClick={() => setCategory("Pinned")}>Pinned</button>}
@@ -340,21 +351,42 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
               <button key={c} className="pill" data-active={category === c} onClick={() => setCategory(c)}>{c}</button>
             ))}
           </div>
-          {accentCounts.size > 1 && (
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }} role="group" aria-label="Filter by color">
-              {Object.entries(ACCENTS).filter(([k]) => accentCounts.has(k)).map(([k, a]) => {
-                const on = accent === k;
+          <div className="flex shrink-0 items-center gap-2">
+            {accentCounts.size > 1 && (
+              <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }} role="group" aria-label="Filter by color">
+                {Object.entries(ACCENTS).filter(([k]) => accentCounts.has(k)).map(([k, a]) => {
+                  const on = accent === k;
+                  return (
+                    <button
+                      key={k} type="button" onClick={() => setAccent(on ? null : k)} aria-pressed={on}
+                      aria-label={`${a.label} (${accentCounts.get(k)})`} title={`${a.label} · ${accentCounts.get(k)}`}
+                      className="h-5 w-5 rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
+                      style={{ background: a.gradient, transform: on ? "scale(1.15)" : undefined, boxShadow: on ? `0 0 0 2px var(--bg-canvas), 0 0 0 3.5px ${a.glow}` : "none", opacity: accent && !on ? 0.45 : 1 }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex items-center rounded-full p-1" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }} role="group" aria-label="Display mode">
+              {([["2d", "2D"], ["3d", "3D"]] as const).map(([m, label]) => {
+                const on = m === "3d" ? view === "ring" : view !== "ring";
                 return (
                   <button
-                    key={k} type="button" onClick={() => setAccent(on ? null : k)} aria-pressed={on}
-                    aria-label={`${a.label} (${accentCounts.get(k)})`} title={`${a.label} · ${accentCounts.get(k)}`}
-                    className="h-5 w-5 rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
-                    style={{ background: a.gradient, transform: on ? "scale(1.15)" : undefined, boxShadow: on ? `0 0 0 2px var(--bg-canvas), 0 0 0 3.5px ${a.glow}` : "none", opacity: accent && !on ? 0.45 : 1 }}
-                  />
+                    key={m} type="button" aria-pressed={on}
+                    onClick={() => {
+                      const next = m === "3d" ? "ring" : last2d.current;
+                      setView(next);
+                      localStorage.setItem("forma-view", next);
+                    }}
+                    className="rounded-full px-3 py-1 text-xs font-bold tracking-wide transition"
+                    style={on ? { background: "var(--accent-grad)", color: "#fff", boxShadow: "0 4px 12px -4px rgba(79,70,229,.6)" } : { color: "var(--ink-secondary)" }}
+                  >
+                    {label}
+                  </button>
                 );
               })}
             </div>
-          )}
+          </div>
           </div>
         )}
 
@@ -377,10 +409,15 @@ export default function DashboardClient({ initialTools, isAdmin, email }: Props)
             <span className="mt-2 max-w-sm text-sm text-ink-2">Drop an .html file here, or click to choose one. You can also create a tool from scratch with “New Tool”.</span>
           </button>
         ) : (
-          <div className={view === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2.5"}>
-            {visible.map((t) => <ToolCard key={t.id} tool={t} view={view} isAdmin={isAdmin} onTogglePin={togglePin} onToggleLock={toggleLock} />)}
+          <>
+          {view === "ring" && visible.length > 0 && (
+            <RingView tools={visible} isAdmin={isAdmin} onTogglePin={togglePin} onToggleLock={toggleLock} />
+          )}
+          <div className={view === "list" ? "flex flex-col gap-2.5" : view === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "grid"}>
+            {view !== "ring" && visible.map((t) => <ToolCard key={t.id} tool={t} view={view === "list" ? "list" : "grid"} isAdmin={isAdmin} onTogglePin={togglePin} onToggleLock={toggleLock} />)}
             {visible.length === 0 && <p className="col-span-full py-16 text-center text-sm text-ink-muted">Nothing here yet.</p>}
           </div>
+          </>
         )}
       </main>
 

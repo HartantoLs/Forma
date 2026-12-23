@@ -144,7 +144,11 @@ html.light .sheen-layer { background-image: radial-gradient(rgba(79, 70, 229, 0.
 .pop { animation: pop 0.18s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
+  .ring-face { animation: none !important; }
   .aurora-orb, .fade-up, .pop { animation: none; }
   /* Many cards on screen: lighter blur keeps scrolling/hover smooth */
   .glass-card { transition: none; }
 }
+
+@keyframes ringFloat { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.ring-face { animation: ringFloat 5s ease-in-out infinite alternate; }
