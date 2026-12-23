@@ -6,6 +6,7 @@ import "./globals.css";
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
+
 export const metadata: Metadata = {
   title: { default: "Forma", template: "%s · Forma" },
   description: "A private vault for single-file HTML tools.",
