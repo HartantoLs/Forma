@@ -7,8 +7,8 @@ const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", di
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Forma — Private HTML Micro-Tools Vault",
-  description: "A private, personal vault for your single-file HTML tools.",
+  title: { default: "Forma", template: "%s · Forma" },
+  description: "A private vault for single-file HTML tools.",
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

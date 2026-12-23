@@ -3,7 +3,7 @@ import type { ToolFull, ToolInput, ToolMetadata } from "@/types/tool";
 
 /** Metadata columns only — html_content is NEVER fetched for lists. */
 export const METADATA_COLUMNS =
-  "id,title,description,category,tags,icon,accent,file_size_bytes,is_pinned,open_count,last_opened_at,created_at,updated_at";
+  "id,title,description,category,tags,icon,accent,file_size_bytes,is_pinned,is_locked,open_count,last_opened_at,created_at,updated_at";
 
 export function byteSize(text: string): number {
   return new TextEncoder().encode(text).length;
@@ -47,6 +47,7 @@ function toRow(input: ToolInput) {
     html_content: input.html_content,
     file_size_bytes: byteSize(input.html_content),
     is_pinned: input.is_pinned,
+    is_locked: input.is_locked,
   };
 }
 
@@ -71,12 +72,14 @@ export async function setPinned(sb: SupabaseClient, id: string, pinned: boolean)
   if (error) throw new Error(error.message);
 }
 
-/** Fire-and-forget usage tracking. */
-export async function recordOpen(sb: SupabaseClient, id: string, currentCount: number): Promise<void> {
-  await sb
-    .from("tools")
-    .update({ open_count: currentCount + 1, last_opened_at: new Date().toISOString() })
-    .eq("id", id);
+export async function setLocked(sb: SupabaseClient, id: string, locked: boolean): Promise<void> {
+  const { error } = await sb.from("tools").update({ is_locked: locked }).eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+/** Fire-and-forget usage tracking via RPC (works for non-admin users too). */
+export async function recordOpen(sb: SupabaseClient, id: string): Promise<void> {
+  await sb.rpc("record_tool_open", { p_id: id });
 }
 
 export async function duplicateTool(sb: SupabaseClient, source: ToolInput): Promise<string> {
@@ -95,7 +98,7 @@ export interface BackupFile {
 export async function exportBackup(sb: SupabaseClient): Promise<BackupFile> {
   const { data, error } = await sb
     .from("tools")
-    .select("title,description,category,tags,icon,accent,html_content,is_pinned")
+    .select("title,description,category,tags,icon,accent,html_content,is_pinned,is_locked")
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
   return {
@@ -123,6 +126,7 @@ export async function importBackup(sb: SupabaseClient, raw: unknown): Promise<nu
         accent: t.accent ?? "indigo",
         html_content: t.html_content,
         is_pinned: !!t.is_pinned,
+        is_locked: !!t.is_locked,
       }),
     );
   if (rows.length === 0) return 0;

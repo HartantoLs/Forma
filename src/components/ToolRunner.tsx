@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { recordOpen } from "@/services/tools";
 import { SANDBOX, getAccent, getIcon, slugify } from "@/lib/ui";
 
-export default function ToolRunner({ tool }: { tool: ToolFull }) {
+export default function ToolRunner({ tool, canEdit }: { tool: ToolFull; canEdit: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const [barVisible, setBarVisible] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -20,8 +20,8 @@ export default function ToolRunner({ tool }: { tool: ToolFull }) {
   useEffect(() => {
     if (tracked.current) return;
     tracked.current = true;
-    recordOpen(supabase, tool.id, tool.open_count).catch(() => {});
-  }, [supabase, tool.id, tool.open_count]);
+    recordOpen(supabase, tool.id).catch(() => {});
+  }, [supabase, tool.id]);
 
   const blobUrl = () => URL.createObjectURL(new Blob([tool.html_content], { type: "text/html" }));
 
@@ -51,7 +51,7 @@ export default function ToolRunner({ tool }: { tool: ToolFull }) {
           <h1 className="ml-1.5 min-w-0 flex-1 truncate text-sm font-bold text-ink">{tool.title}</h1>
           <button className="icon-btn h-8 w-8" onClick={() => setReloadKey((k) => k + 1)} aria-label="Reload" title="Reload"><RotateCw size={16} /></button>
           <button className="icon-btn h-8 w-8" onClick={openInTab} aria-label="Open in new tab" title="Open in new tab"><ExternalLink size={16} /></button>
-          <Link href={`/tools/${tool.id}/edit`} className="icon-btn h-8 w-8" aria-label="Edit" title="Edit"><Pencil size={16} /></Link>
+          {canEdit && <Link href={`/tools/${tool.id}/edit`} className="icon-btn h-8 w-8" aria-label="Edit" title="Edit"><Pencil size={16} /></Link>}
           <button className="icon-btn h-8 w-8" onClick={download} aria-label="Download .html" title="Download .html"><Download size={16} /></button>
           <button className="icon-btn h-8 w-8" onClick={() => setBarVisible(false)} aria-label="Hide bar" title="Hide bar"><ChevronDown size={17} className="rotate-180" /></button>
         </div>

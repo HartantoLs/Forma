@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownUp, Command, Download, FileUp, HardDriveDownload, LayoutGrid, List, LogOut, Moon,
-  Plus, Search, UploadCloud, Loader2, Archive,
+  Plus, Search, UploadCloud, Loader2, Archive, Users, Lock, Layers, FolderTree, Activity, HardDrive,
 } from "lucide-react";
+import Link from "next/link";
 import type { ToolMetadata } from "@/types/tool";
 import { createClient } from "@/lib/supabase/client";
-import { exportBackup, importBackup, setPinned } from "@/services/tools";
-import { stashDraft, titleFromFilename } from "@/lib/ui";
+import { exportBackup, importBackup, setLocked, setPinned } from "@/services/tools";
+import { ACCENTS, formatBytes, stashDraft, timeAgo, titleFromFilename } from "@/lib/ui";
+import StatCards, { type Stat } from "./StatCards";
 import { toggleTheme } from "@/lib/theme";
 import Aurora from "./Aurora";
 import Logo from "./Logo";
@@ -21,13 +23,20 @@ type Sort = "updated" | "opened" | "popular" | "name";
 
 const isHtml = (f: File) => /\.html?$/i.test(f.name);
 
-export default function DashboardClient({ initialTools }: { initialTools: ToolMetadata[] }) {
+interface Props {
+  initialTools: ToolMetadata[];
+  isAdmin: boolean;
+  email: string;
+}
+
+export default function DashboardClient({ initialTools, isAdmin, email }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [tools, setTools] = useState(initialTools);
   const [category, setCategory] = useState("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sort, setSort] = useState<Sort>("updated");
+  const [accent, setAccent] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -63,6 +72,7 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
 
   /* ---------- global drag & drop ---------- */
   useEffect(() => {
+    if (!isAdmin) return;
     const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
     const enter = (e: DragEvent) => { if (hasFiles(e)) { dragDepth.current++; setDragging(true); } };
     const leave = (e: DragEvent) => { if (hasFiles(e) && --dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); } };
@@ -86,7 +96,7 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
       window.removeEventListener("dragover", over);
       window.removeEventListener("drop", drop);
     };
-  }, [handleHtmlFile, flash]);
+  }, [handleHtmlFile, flash, isAdmin]);
 
   /* ---------- Cmd/Ctrl+K ---------- */
   useEffect(() => {
@@ -114,6 +124,18 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
       await setPinned(supabase, tool.id, next);
     } catch (e) {
       setTools((ts) => ts.map((t) => (t.id === tool.id ? { ...t, is_pinned: !next } : t)));
+      flash("err", (e as Error).message);
+    }
+  };
+
+  const toggleLock = async (tool: ToolMetadata) => {
+    const next = !tool.is_locked;
+    setTools((ts) => ts.map((t) => (t.id === tool.id ? { ...t, is_locked: next } : t)));
+    try {
+      await setLocked(supabase, tool.id, next);
+      flash("ok", next ? `“${tool.title}” is now admin-only.` : `“${tool.title}” is visible to everyone.`);
+    } catch (e) {
+      setTools((ts) => ts.map((t) => (t.id === tool.id ? { ...t, is_locked: !next } : t)));
       flash("err", (e as Error).message);
     }
   };
@@ -153,24 +175,49 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
 
   const paletteActions = useMemo<PaletteAction[]>(
     () => [
-      { id: "a-new", label: "New tool", icon: Plus, run: () => router.push("/tools/new") },
-      { id: "a-upload", label: "Upload .html file", icon: FileUp, run: () => htmlInput.current?.click() },
-      { id: "a-export", label: "Export JSON backup", icon: Download, run: doExport },
+      ...(isAdmin
+        ? [
+            { id: "a-new", label: "New tool", icon: Plus, run: () => router.push("/tools/new") },
+            { id: "a-upload", label: "Upload .html file", icon: FileUp, run: () => htmlInput.current?.click() },
+            { id: "a-export", label: "Export JSON backup", icon: Download, run: doExport },
+            { id: "a-users", label: "Manage users", icon: Users, run: () => router.push("/admin") },
+          ]
+        : []),
       { id: "a-theme", label: "Toggle theme", icon: Moon, run: toggleTheme },
       { id: "a-out", label: "Sign out", icon: LogOut, run: signOut },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [router, signOut],
+    [router, signOut, isAdmin],
   );
 
   /* ---------- derived ---------- */
   const categories = useMemo(() => Array.from(new Set(tools.map((t) => t.category))).sort(), [tools]);
   const hasPinned = tools.some((t) => t.is_pinned);
+  const hasLocked = isAdmin && tools.some((t) => t.is_locked);
+
+  const stats = useMemo<Stat[]>(() => {
+    const locked = tools.filter((t) => t.is_locked).length;
+    const pinned = tools.filter((t) => t.is_pinned).length;
+    const opens = tools.reduce((n, t) => n + t.open_count, 0);
+    const top = tools.reduce<ToolMetadata | null>((a, t) => (!a || t.open_count > a.open_count ? t : a), null);
+    const counts = new Map<string, number>();
+    tools.forEach((t) => counts.set(t.category, (counts.get(t.category) ?? 0) + 1));
+    const topCat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    const latest = tools.reduce<string | null>((a, t) => (!a || t.updated_at > a ? t.updated_at : a), null);
+    return [
+      { label: "Projects", value: String(tools.length), sub: isAdmin ? `${locked} locked · ${pinned} pinned` : `${pinned} pinned`, icon: Layers },
+      { label: "Categories", value: String(counts.size), sub: topCat ? `Most: ${topCat[0]} (${topCat[1]})` : "None yet", icon: FolderTree },
+      { label: "Total opens", value: opens.toLocaleString("en-US"), sub: top && top.open_count > 0 ? `Top: ${top.title}` : "No opens yet", icon: Activity },
+      { label: "Storage", value: formatBytes(tools.reduce((n, t) => n + t.file_size_bytes, 0)), sub: latest ? `Updated ${timeAgo(latest)}` : "Empty", icon: HardDrive },
+    ];
+  }, [tools, isAdmin]);
 
   const visible = useMemo(() => {
     let list = tools;
     if (category === "Pinned") list = list.filter((t) => t.is_pinned);
+    else if (category === "Locked") list = list.filter((t) => t.is_locked);
     else if (category !== "All") list = list.filter((t) => t.category === category);
+    if (accent) list = list.filter((t) => t.accent === accent);
     const cmp: Record<Sort, (a: ToolMetadata, b: ToolMetadata) => number> = {
       updated: (a, b) => +new Date(b.updated_at) - +new Date(a.updated_at),
       opened: (a, b) => +new Date(b.last_opened_at ?? 0) - +new Date(a.last_opened_at ?? 0),
@@ -178,12 +225,23 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
       name: (a, b) => a.title.localeCompare(b.title),
     };
     return [...list].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned) || cmp[sort](a, b));
-  }, [tools, category, sort]);
+  }, [tools, category, sort, accent]);
+
+  // Colors actually in use (with counts) — drives the swatch filter.
+  const accentCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    tools.forEach((t) => m.set(t.accent, (m.get(t.accent) ?? 0) + 1));
+    return m;
+  }, [tools]);
+  useEffect(() => {
+    if (accent && !accentCounts.has(accent)) setAccent(null);
+  }, [accent, accentCounts]);
 
   useEffect(() => {
-    if (category !== "All" && category !== "Pinned" && !categories.includes(category)) setCategory("All");
+    if (category !== "All" && category !== "Pinned" && category !== "Locked" && !categories.includes(category)) setCategory("All");
     if (category === "Pinned" && !hasPinned) setCategory("All");
-  }, [categories, category, hasPinned]);
+    if (category === "Locked" && !hasLocked) setCategory("All");
+  }, [categories, category, hasPinned, hasLocked]);
 
   return (
     <>
@@ -207,6 +265,7 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
           </button>
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             <button className="icon-btn md:hidden" onClick={() => setPaletteOpen(true)} aria-label="Search"><Search size={18} /></button>
+            {isAdmin && (<>
             <button className="btn-ghost hidden lg:inline-flex" onClick={() => htmlInput.current?.click()}><UploadCloud size={16} /> Upload</button>
             <button className="icon-btn lg:hidden" onClick={() => htmlInput.current?.click()} aria-label="Upload .html"><UploadCloud size={18} /></button>
             <div className="relative">
@@ -223,9 +282,11 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
                 </>
               )}
             </div>
+            <Link href="/admin" className="icon-btn" aria-label="Manage users" title="Users"><Users size={18} /></Link>
+            </>)}
             <ThemeToggle />
-            <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={18} /></button>
-            <button className="btn-primary ml-1" onClick={() => router.push("/tools/new")}><Plus size={16} /> <span className="hidden sm:inline">New Tool</span></button>
+            <button className="icon-btn" onClick={signOut} aria-label="Sign out" title={`Sign out (${email})`}><LogOut size={18} /></button>
+            {isAdmin && <button className="btn-primary ml-1" onClick={() => router.push("/tools/new")}><Plus size={16} /> <span className="hidden sm:inline">New Tool</span></button>}
           </div>
         </div>
       </header>
@@ -233,8 +294,11 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
       <main className="mx-auto w-[min(1180px,calc(100%-2rem))] pb-24 pt-10">
         <div className="fade-up mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink">Your vault</h1>
-            <p className="mt-1 text-sm text-ink-2">{tools.length} {tools.length === 1 ? "tool" : "tools"} · drop an .html file anywhere to add it</p>
+            <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight text-ink">
+              {isAdmin ? "Your vault" : "Projects"}
+              {isAdmin && <span className="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-accent" style={{ background: "var(--accent-soft)" }}>Admin</span>}
+            </h1>
+            <p className="mt-1 text-sm text-ink-2">{isAdmin ? "Drop an .html file anywhere to add it" : "Open any project below"}</p>
           </div>
           {tools.length > 0 && (
             <div className="flex items-center gap-2">
@@ -264,17 +328,43 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
           )}
         </div>
 
+        {tools.length > 0 && <StatCards stats={stats} />}
+
         {tools.length > 0 && (
-          <div className="mb-7 flex gap-2 overflow-x-auto pb-1">
+          <div className="mb-7 flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
             <button className="pill" data-active={category === "All"} onClick={() => setCategory("All")}>All</button>
             {hasPinned && <button className="pill" data-active={category === "Pinned"} onClick={() => setCategory("Pinned")}>Pinned</button>}
+            {hasLocked && <button className="pill" data-active={category === "Locked"} onClick={() => setCategory("Locked")}><Lock size={12} /> Locked</button>}
             {categories.map((c) => (
               <button key={c} className="pill" data-active={category === c} onClick={() => setCategory(c)}>{c}</button>
             ))}
           </div>
+          {accentCounts.size > 1 && (
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5" style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }} role="group" aria-label="Filter by color">
+              {Object.entries(ACCENTS).filter(([k]) => accentCounts.has(k)).map(([k, a]) => {
+                const on = accent === k;
+                return (
+                  <button
+                    key={k} type="button" onClick={() => setAccent(on ? null : k)} aria-pressed={on}
+                    aria-label={`${a.label} (${accentCounts.get(k)})`} title={`${a.label} · ${accentCounts.get(k)}`}
+                    className="h-5 w-5 rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
+                    style={{ background: a.gradient, transform: on ? "scale(1.15)" : undefined, boxShadow: on ? `0 0 0 2px var(--bg-canvas), 0 0 0 3.5px ${a.glow}` : "none", opacity: accent && !on ? 0.45 : 1 }}
+                  />
+                );
+              })}
+            </div>
+          )}
+          </div>
         )}
 
-        {tools.length === 0 ? (
+        {tools.length === 0 && !isAdmin ? (
+          <div className="glass-panel fade-up flex w-full flex-col items-center rounded-[2rem] px-6 py-24 text-center">
+            <span className="squircle-icon mb-5 flex h-16 w-16 items-center justify-center rounded-2xl text-white" style={{ background: "var(--accent-grad)", ["--glow" as string]: "rgba(79,70,229,.5)" }}><Layers size={28} /></span>
+            <span className="text-xl font-bold text-ink">No projects yet</span>
+            <span className="mt-2 max-w-sm text-sm text-ink-2">Projects shared by an admin will show up here.</span>
+          </div>
+        ) : tools.length === 0 ? (
           <button
             onClick={() => htmlInput.current?.click()}
             className="glass-panel fade-up flex w-full flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-24 text-center transition hover:border-[var(--accent)]"
@@ -288,13 +378,13 @@ export default function DashboardClient({ initialTools }: { initialTools: ToolMe
           </button>
         ) : (
           <div className={view === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2.5"}>
-            {visible.map((t) => <ToolCard key={t.id} tool={t} view={view} onTogglePin={togglePin} />)}
+            {visible.map((t) => <ToolCard key={t.id} tool={t} view={view} isAdmin={isAdmin} onTogglePin={togglePin} onToggleLock={toggleLock} />)}
             {visible.length === 0 && <p className="col-span-full py-16 text-center text-sm text-ink-muted">Nothing here yet.</p>}
           </div>
         )}
       </main>
 
-      {dragging && (
+      {isAdmin && dragging && (
         <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-[var(--bg-canvas)]/70 backdrop-blur-md">
           <div className="glass-strong pop flex flex-col items-center rounded-[2rem] border-2 border-dashed px-14 py-12" style={{ borderColor: "var(--accent)" }}>
             <UploadCloud size={40} className="text-accent" />

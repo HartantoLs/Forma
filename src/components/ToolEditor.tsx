@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Eye, FileCode2, Loader2, Pin, Save, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, Copy, Eye, FileCode2, Loader2, Lock, Pin, Save, Trash2, Upload, X } from "lucide-react";
 import type { ToolFull, ToolInput } from "@/types/tool";
 import { createClient } from "@/lib/supabase/client";
 import { createTool, deleteTool, duplicateTool, updateTool, byteSize } from "@/services/tools";
@@ -31,6 +31,7 @@ export default function ToolEditor({ tool, categories }: Props) {
   const [icon, setIcon] = useState(tool?.icon ?? "sparkles");
   const [accent, setAccent] = useState(tool?.accent ?? "indigo");
   const [pinned, setPinned] = useState(tool?.is_pinned ?? false);
+  const [locked, setLocked] = useState(tool?.is_locked ?? false);
   const [html, setHtml] = useState(tool?.html_content ?? "");
   const [tab, setTab] = useState<"code" | "preview">("code");
   const [saving, setSaving] = useState(false);
@@ -55,7 +56,7 @@ export default function ToolEditor({ tool, categories }: Props) {
   const lines = html ? html.split("\n").length : 0;
   const size = useMemo(() => byteSize(html), [html]);
 
-  const input = (): ToolInput => ({ title, description, category, tags, icon, accent, html_content: html, is_pinned: pinned });
+  const input = (): ToolInput => ({ title, description, category, tags, icon, accent, html_content: html, is_pinned: pinned, is_locked: locked });
   const flash = (kind: "ok" | "err", text: string) => {
     setMsg({ kind, text });
     if (kind === "ok") setTimeout(() => setMsg(null), 2500);
@@ -213,6 +214,19 @@ export default function ToolEditor({ tool, categories }: Props) {
               <span className="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all" style={{ left: pinned ? 18 : 2 }} />
             </span>
           </button>
+          <button
+            type="button" onClick={() => setLocked(!locked)} aria-pressed={locked}
+            className="flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-semibold text-ink"
+            style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)" }}
+          >
+            <span className="flex flex-col items-start">
+              <span className="flex items-center gap-2"><Lock size={15} className={locked ? "text-accent" : "text-ink-muted"} /> Lock (admins only)</span>
+              <span className="mt-0.5 pl-[23px] text-xs font-normal text-ink-muted">Hidden from regular users</span>
+            </span>
+            <span className="relative h-5 w-9 shrink-0 rounded-full transition" style={{ background: locked ? "var(--accent-grad)" : "var(--border-outline)" }}>
+              <span className="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all" style={{ left: locked ? 18 : 2 }} />
+            </span>
+          </button>
         </section>
 
         {/* HTML Studio */}
@@ -227,7 +241,7 @@ export default function ToolEditor({ tool, categories }: Props) {
                 ><Icon size={14} />{label}</button>
               ))}
             </div>
-            <span className="ml-1 font-mono text-xs text-ink-muted">{lines.toLocaleString()} lines · {formatBytes(size)}</span>
+            <span className="ml-1 font-mono text-xs text-ink-muted">{lines.toLocaleString("en-US")} lines · {formatBytes(size)}</span>
             <button className="btn-glass ml-auto" onClick={() => fileInput.current?.click()}><Upload size={15} /> Upload .html</button>
           </div>
           <div className="relative flex-1 p-2 pt-0">

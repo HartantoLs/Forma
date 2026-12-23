@@ -1,5 +1,6 @@
 import Aurora from "@/components/Aurora";
 
+
 export default function Loading() {
   return (
     <>
